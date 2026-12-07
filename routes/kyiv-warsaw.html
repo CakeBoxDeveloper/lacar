@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
@@ -36,6 +36,22 @@
   overflow: hidden; z-index: 2; position: relative;
 }
 .leaflet-container { background: #1a1a1a !important; }
+.footer__contact-form {
+  display: flex; flex-direction: column; gap: 12px;
+  width: 100%; max-width: 600px; margin: 16px auto 32px;
+}
+.footer__contact-form .footer__contact-row {
+  display: flex; flex-wrap: wrap; gap: 12px; width: 100%; margin: 0;
+}
+.footer__contact-form .footer__contact-row > input {
+  flex: 1 1 220px; min-width: 0; height: 48px; box-sizing: border-box;
+}
+.footer__contact-form .footer__contact-textarea {
+  flex: none; width: 100%; min-height: 110px; box-sizing: border-box; resize: vertical;
+}
+.footer__contact-form .footer__contact-btn {
+  flex: none; width: 100%; height: 48px;
+}
 </style>
 <script type="application/ld+json">
 {
@@ -302,6 +318,8 @@
       <a href="https://www.tiktok.com/@transferlacar" target="_blank" rel="noopener noreferrer" class="footer__msg-btn" aria-label="TikTok">
         <img src="https://www.svgrepo.com/show/455372/tiktok.svg" alt="TikTok" width="28" height="28">
       </a>
+    </div>
+    <div class="footer__contact-form">
       <div class="footer__contact-row">
         <input type="tel" class="footer__contact-input" id="contactPhone" placeholder="Введіть номер телефону" inputmode="numeric" maxlength="16" value="">
         <input type="text" class="footer__contact-input" id="contactName" placeholder="Ваше ім'я">
