@@ -115,8 +115,6 @@ button,input { font:inherit; color:inherit; }
   color: #a07830;
   text-shadow: none;
 }
-  text-shadow: none;
-}
 .section__title .char--space {
   display: inline-block;
   width: 0.5em;
@@ -1439,3 +1437,14 @@ body, .header, .hero, .services, .routes, .faq,
     max-width: 85vw;
   }
 }
+
+/* ===== PHONE VALIDATION ===== */
+.phone-error {
+  color: #e05252;
+  font-size: 13px;
+  line-height: 1.4;
+  margin: 6px 2px 0;
+  text-align: left;
+}
+.phone-error[hidden] { display: none; }
+input.is-invalid { border-color: #e05252 !important; }

@@ -27,6 +27,69 @@ async function sendToTelegram(text) {
   }
 }
 
+/* ===== HELPERS: HTML-escape + UA phone validation ===== */
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+const UA_PHONE_PREFIX = '+380';
+// Мобільні коди операторів України (після +380). За потреби — додайте сюди нові.
+const UA_MOBILE_CODES = ['39','50','63','66','67','68','73','89','91','92','93','94','95','96','97','98','99'];
+
+// Дістає 9 цифр національної частини з будь-якого вводу:
+// "+380501234567", "380501234567", "0501234567", "+38 (050) 123-45-67"
+function uaNormalizeDigits(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.startsWith('380')) d = d.slice(3);
+  else if (d.startsWith('80')) d = d.slice(2);
+  else if (d.startsWith('0')) d = d.slice(1);
+  return d.replace(/^0+/, '').slice(0, 9);
+}
+
+function uaPhoneValidate(value) {
+  const d = uaNormalizeDigits(value);
+  if (d.length === 0) {
+    return { ok: false, empty: true, msg: 'Введіть номер телефону' };
+  }
+  if (d.length < 9) {
+    return { ok: false, partial: true, msg: 'Номер неповний: після +380 потрібно 9 цифр' };
+  }
+  if (!UA_MOBILE_CODES.includes(d.slice(0, 2))) {
+    return { ok: false, msg: 'Невірний код оператора. Приклад: +380 50 123 45 67' };
+  }
+  const sub = d.slice(2); // 7 цифр абонента
+  if (new Set(sub).size <= 2 || '0123456789'.includes(sub) || '9876543210'.includes(sub)) {
+    return { ok: false, msg: 'Схоже на неіснуючий номер. Перевірте, будь ласка' };
+  }
+  return { ok: true, value: UA_PHONE_PREFIX + d };
+}
+
+// Показує/ховає повідомлення про помилку під полем телефону
+function uaPhoneShowError(input, msg) {
+  const host = input.closest('.footer__contact-row') || input;
+  let el = host.nextElementSibling;
+  if (!el || !el.classList.contains('phone-error')) {
+    el = document.createElement('div');
+    el.className = 'phone-error';
+    el.setAttribute('role', 'alert');
+    el.hidden = true;
+    host.insertAdjacentElement('afterend', el);
+  }
+  if (msg) {
+    el.textContent = msg;
+    el.hidden = false;
+    input.classList.add('is-invalid');
+    input.setAttribute('aria-invalid', 'true');
+  } else {
+    el.hidden = true;
+    input.classList.remove('is-invalid');
+    input.removeAttribute('aria-invalid');
+  }
+}
+
 /* ===== SECTION TITLE SCOREBOARD ===== */
 (function() {
   // Глобальний лічильник фрейму — всі заголовки синхронізовані
@@ -309,20 +372,22 @@ function calcUpdate() {
 
   const PREFIX = '+380';
 
-  // Phone mask
+  // Phone mask + validation
   phoneInput.addEventListener('input', () => {
-    let val = phoneInput.value;
-    if (!val.startsWith(PREFIX)) val = PREFIX + val.replace(/\D/g,'');
-    const digits = val.slice(4).replace(/\D/g,'').slice(0, 9);
+    const digits = uaNormalizeDigits(phoneInput.value);
     phoneInput.value = PREFIX + digits;
 
-    // Show button when number complete (9 digits after +380)
-    if (digits.length === 9) {
+    const v = uaPhoneValidate(phoneInput.value);
+    // Кнопка з'являється лише для коректного номера
+    if (v.ok) {
+      uaPhoneShowError(phoneInput, '');
       phoneWrap.style.display = 'none';
       orderBtn.hidden = false;
       if (resetBtn) resetBtn.hidden = false;
-      orderBtn.textContent = 'Замовити поїздку за номером ' + phoneInput.value;
+      orderBtn.textContent = 'Замовити поїздку за номером ' + v.value;
     } else {
+      // Помилку показуємо одразу лише коли введено всі 9 цифр, але номер хибний
+      uaPhoneShowError(phoneInput, digits.length === 9 ? v.msg : '');
       phoneWrap.style.display = '';
       orderBtn.hidden = true;
       if (resetBtn) resetBtn.hidden = true;
@@ -344,7 +409,11 @@ function calcUpdate() {
     if (phoneInput.value === PREFIX || phoneInput.value === '') {
       phoneInput.value = '';
       phoneInput.placeholder = 'Введіть телефон для бронювання';
+      uaPhoneShowError(phoneInput, '');
+      return;
     }
+    const v = uaPhoneValidate(phoneInput.value);
+    if (!v.ok) uaPhoneShowError(phoneInput, v.msg);
   });
 
   orderBtn.addEventListener('click', async () => {
@@ -353,14 +422,22 @@ function calcUpdate() {
     const date  = document.getElementById('calcDate')?.value  || '—';
     const pax   = document.getElementById('calcPassengers')?.value || '—';
     const price = document.getElementById('resPrice')?.textContent || '—';
-    const phone = phoneInput.value;
+    const pv = uaPhoneValidate(phoneInput.value);
+    if (!pv.ok) {
+      uaPhoneShowError(phoneInput, pv.msg);
+      phoneWrap.style.display = '';
+      orderBtn.hidden = true;
+      showToast(pv.msg);
+      return;
+    }
+    const phone = pv.value;
 
     const msg = `🚗 <b>Нове замовлення поїздки</b>\n\n`
-      + `📍 Маршрут: <b>${from} → ${to}</b>\n`
-      + `📅 Дата: <b>${date}</b>\n`
-      + `👥 Пасажири: <b>${pax}</b>\n`
-      + `💶 Ціна: <b>${price}</b>\n`
-      + `📞 Телефон: <b>${phone}</b>`;
+      + `📍 Маршрут: <b>${escapeHtml(from)} → ${escapeHtml(to)}</b>\n`
+      + `📅 Дата: <b>${escapeHtml(date)}</b>\n`
+      + `👥 Пасажири: <b>${escapeHtml(pax)}</b>\n`
+      + `💶 Ціна: <b>${escapeHtml(price)}</b>\n`
+      + `📞 Телефон: <b>${escapeHtml(phone)}</b>`;
 
     orderBtn.disabled = true;
     orderBtn.textContent = 'Надсилаємо...';
@@ -386,6 +463,7 @@ function calcUpdate() {
       if (result) { result.classList.remove('is-visible'); result.hidden = true; }
       phoneInput.value = '';
       phoneInput.placeholder = 'Введіть телефон для бронювання';
+      uaPhoneShowError(phoneInput, '');
       phoneWrap.style.display = '';
       orderBtn.hidden = true;
       resetBtn.hidden = true;
@@ -606,17 +684,14 @@ if (typeof DeviceMotionEvent !== 'undefined') {
   const phone = document.getElementById('contactPhone');
   if (!phone) return;
 
-  const PREFIX = '+380';
-  // Ensure value always starts with +380
+  const PREFIX = UA_PHONE_PREFIX;
+
   phone.addEventListener('input', () => {
-    let val = phone.value;
-    // Strip non-digits after prefix
-    if (!val.startsWith('+380')) {
-      val = PREFIX + val.replace(/\D/g,'').replace(/^380?/,'');
-    }
-    // Only digits after +380, max 9 more digits (UA format: +380XXXXXXXXX)
-    const digits = val.slice(4).replace(/\D/g,'').slice(0, 9);
+    const digits = uaNormalizeDigits(phone.value);
     phone.value = PREFIX + digits;
+    // Помилку показуємо лише коли введено всі 9 цифр, але номер хибний
+    const v = uaPhoneValidate(phone.value);
+    uaPhoneShowError(phone, (!v.ok && digits.length === 9) ? v.msg : '');
   });
 
   phone.addEventListener('keydown', (e) => {
@@ -636,7 +711,11 @@ if (typeof DeviceMotionEvent !== 'undefined') {
     if (phone.value === PREFIX || phone.value === '') {
       phone.value = '';
       phone.placeholder = 'Введіть номер телефону';
+      uaPhoneShowError(phone, '');
+      return;
     }
+    const v = uaPhoneValidate(phone.value);
+    if (!v.ok) uaPhoneShowError(phone, v.msg);
   });
 })();
 
@@ -646,19 +725,22 @@ if (typeof DeviceMotionEvent !== 'undefined') {
   if (!sendBtn) return;
 
   sendBtn.addEventListener('click', async () => {
-    const phone = document.getElementById('contactPhone')?.value || '';
-    const name  = document.getElementById('contactName')?.value  || '';
-    const msg   = document.getElementById('contactMsg')?.value   || '';
+    const phoneEl = document.getElementById('contactPhone');
+    const name  = (document.getElementById('contactName')?.value  || '').trim().slice(0, 100);
+    const msg   = (document.getElementById('contactMsg')?.value   || '').trim().slice(0, 1500);
 
-    if (!phone || phone === '+380') {
-      showToast('Введіть номер телефону');
+    const pv = uaPhoneValidate(phoneEl?.value || '');
+    if (!pv.ok) {
+      if (phoneEl) { uaPhoneShowError(phoneEl, pv.msg); phoneEl.focus(); }
+      showToast(pv.msg);
       return;
     }
+    const phone = pv.value;
 
     const text = `📬 <b>Нове повідомлення з сайту</b>\n\n`
-      + `👤 Ім'я: <b>${name || 'Не вказано'}</b>\n`
-      + `📞 Телефон: <b>${phone}</b>\n`
-      + (msg ? `💬 Повідомлення: ${msg}` : '');
+      + `👤 Ім'я: <b>${escapeHtml(name) || 'Не вказано'}</b>\n`
+      + `📞 Телефон: <b>${escapeHtml(phone)}</b>\n`
+      + (msg ? `💬 Повідомлення: ${escapeHtml(msg)}` : '');
 
     sendBtn.disabled = true;
     sendBtn.textContent = 'Надсилаємо...';
@@ -668,6 +750,7 @@ if (typeof DeviceMotionEvent !== 'undefined') {
       showToast('Повідомлення надіслано!');
       sendBtn.textContent = 'Надіслано';
       document.getElementById('contactPhone').value = '+380';
+      uaPhoneShowError(document.getElementById('contactPhone'), '');
       document.getElementById('contactName').value  = '';
       document.getElementById('contactMsg').value   = '';
     } else {
