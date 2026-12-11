@@ -26,8 +26,8 @@
 
 ## Ключові маршрути та орієнтовні тарифи / Key Routes & Fares
 ### Південь України ↔ Молдова та аеропорт Кишинева (KIV)
-- [Одеса — Кишинів](https://lc-transfer.com/routes/odesa-chisinau.html) ([RU](https://lc-transfer.com/ru/routes/odesa-chisinau.html)): ~180 км, ~3 год, від 180 €. КПП: Паланка / Маяки–Удобне / Кучурган.
-- [Кишинів — Одеса](https://lc-transfer.com/routes/chisinau-odesa.html) ([RU](https://lc-transfer.com/ru/routes/chisinau-odesa.html)): ~180 км, ~3 год, від 180 €. Зворотний трансфер від дверей до дверей.
+- [Одеса — Кишинів](https://lc-transfer.com/routes/odesa-chisinau.html) ([RU](https://lc-transfer.com/ru/routes/odesa-chisinau.html)): ~180 км, ~3 год, від 150 €. КПП: Паланка / Маяки–Удобне / Кучурган.
+- [Кишинів — Одеса](https://lc-transfer.com/routes/chisinau-odesa.html) ([RU](https://lc-transfer.com/ru/routes/chisinau-odesa.html)): ~180 км, ~3 год, від 150 €. Зворотний трансфер від дверей до дверей.
 - [Одеса — Аеропорт Кишинева (KIV)](https://lc-transfer.com/routes/odesa-chisinau-airport.html) ([RU](https://lc-transfer.com/ru/routes/odesa-chisinau-airport.html)): ~175 км, ~3 год, від 180 €. Подача під час вильоту, розрахунок часу на кордон.
 - [Аеропорт Кишинева (KIV) — Одеса](https://lc-transfer.com/routes/chisinau-airport-odesa.html) ([RU](https://lc-transfer.com/ru/routes/chisinau-airport-odesa.html)): ~175 км, ~3 год, від 180 €. Зустріч в аеропорту з відстеженням рейсу.
 - [Миколаїв — Кишинів](https://lc-transfer.com/routes/mykolaiv-chisinau.html) ([RU](https://lc-transfer.com/ru/routes/mykolaiv-chisinau.html)): ~310 км, ~5 год, від 310 €.
@@ -39,7 +39,7 @@
 - [Харків — Кишинів](https://lc-transfer.com/routes/kharkiv-chisinau.html) ([RU](https://lc-transfer.com/ru/routes/kharkiv-chisinau.html)): ~730 км, ~11 год, від 730 €.
 
 ### Україна → Польща, Румунія, Болгарія, Німеччина
-- [Київ — Варшава](https://lc-transfer.com/routes/kyiv-warsaw.html) ([RU](https://lc-transfer.com/ru/routes/kyiv-warsaw.html)): ~780 км, ~14 год, від 780 €.
+- [Київ — Варшава](https://lc-transfer.com/routes/kyiv-warsaw.html) ([RU](https://lc-transfer.com/ru/routes/kyiv-warsaw.html)): ~780 км, ~14 год, від 880 €.
 - [Київ — Краків](https://lc-transfer.com/routes/kyiv-krakow.html) ([RU](https://lc-transfer.com/ru/routes/kyiv-krakow.html)): ~740 км, ~13 год, від 740 €.
 - [Київ — Вроцлав](https://lc-transfer.com/routes/kyiv-wroclaw.html) ([RU](https://lc-transfer.com/ru/routes/kyiv-wroclaw.html)): ~990 км, ~16 год, від 990 €.
 - [Київ — Гданськ](https://lc-transfer.com/routes/kyiv-gdansk.html) ([RU](https://lc-transfer.com/ru/routes/kyiv-gdansk.html)): ~1150 км, ~18 год, від 1150 €.
