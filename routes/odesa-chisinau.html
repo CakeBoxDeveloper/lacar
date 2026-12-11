@@ -1,20 +1,44 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Трансфер Одеса — Кишинів | LC Transfer</title>
-<meta name="description" content="Пасажирські перевезення Одеса — Кишинів. Комфортний трансфер без пересадок. Від 180€.">
+<title>Трансфер Одеса — Кишинів від 180€ | Таксі, авто | LC Transfer</title>
+<meta name="description" content="Індивідуальний трансфер Одеса — Кишинів без пересадок від дверей до дверей. Час у дорозі ~3 год (~180 км). Бізнес і преміум авто від 180€. Бронь 24/7.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://lc-transfer.com/routes/odesa-chisinau.html">
+<link rel="alternate" hreflang="uk" href="https://lc-transfer.com/routes/odesa-chisinau.html">
+<link rel="alternate" hreflang="ru" href="https://lc-transfer.com/ru/routes/odesa-chisinau.html">
+<link rel="alternate" hreflang="x-default" href="https://lc-transfer.com/routes/odesa-chisinau.html">
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:site_name" content="LC Transfer">
+<meta property="og:url" content="https://lc-transfer.com/routes/odesa-chisinau.html">
+<meta property="og:title" content="Трансфер Одеса — Кишинів від 180€ | Таксі, авто | LC Transfer">
+<meta property="og:description" content="Індивідуальний трансфер Одеса — Кишинів без пересадок від дверей до дверей. Час у дорозі ~3 год (~180 км). Бізнес і преміум авто від 180€. Бронь 24/7.">
+<meta property="og:image" content="https://lc-transfer.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Трансфер Одеса — Кишинів від 180€ | Таксі, авто | LC Transfer">
+<meta name="twitter:description" content="Індивідуальний трансфер Одеса — Кишинів без пересадок від дверей до дверей. Час у дорозі ~3 год (~180 км). Бізнес і преміум авто від 180€. Бронь 24/7.">
+<meta name="twitter:image" content="https://lc-transfer.com/og-image.jpg">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@font-face {
+  font-family: 'PixelLCD';
+  src: url('../Pixel%20LCD-7.ttf') format('truetype');
+  font-display: swap;
+}
+</style>
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../route.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
 <style>
 .route-stamp-fade-left{position:fixed;left:0;top:0;width:220px;height:100vh;background:linear-gradient(to right,#0d0d0d 0%,#0d0d0d 20%,rgba(13,13,13,0.85) 55%,transparent 100%);z-index:1;pointer-events:none;}
@@ -28,23 +52,26 @@
   "@context": "https://schema.org",
   "@type": "Service",
   "name": "Трансфер Одеса — Кишинів",
-  "description": "Комфортний пасажирський трансфер Одеса — Кишинів без пересадок. Час у дорозі ~3 год. Від 180€.",
+  "description": "Індивідуальний трансфер Одеса — Кишинів без пересадок від дверей до дверей. Час у дорозі ~3 год (~180 км). Бізнес і преміум авто від 180€. Бронь 24/7.",
   "provider": {
     "@type": "LocalBusiness",
     "name": "LC Transfer",
     "telephone": "+380990868441",
     "url": "https://lc-transfer.com",
     "sameAs": [
-      "https://t.me/ValentinkaTransfer"
+      "https://t.me/ValentinkaTransfer",
+      "https://www.instagram.com/odessa_chisnau",
+      "https://www.facebook.com/share/1Cx5TRkjwX/?mibextid=wwXIfr",
+      "https://www.tiktok.com/@transferlacar"
     ]
   },
   "areaServed": [
     {
-      "@type": "City",
+      "@type": "Place",
       "name": "Odesa"
     },
     {
-      "@type": "City",
+      "@type": "Place",
       "name": "Chisinau"
     }
   ],
@@ -64,30 +91,116 @@
   "url": "https://lc-transfer.com/routes/odesa-chisinau.html"
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Головна",
+      "item": "https://lc-transfer.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Напрямки",
+      "item": "https://lc-transfer.com/#routes"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Одеса — Кишинів",
+      "item": "https://lc-transfer.com/routes/odesa-chisinau.html"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Скільки часу займає дорога Одеса — Кишинів?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "У середньому 2–4 години залежно від завантаженості пунктів пропуску на кордоні."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Яким кордоном їдемо?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Зазвичай через КПП Паланка (Маяки — Удобне), Старокозаче або Кучурган — обираємо найшвидший на момент поїздки."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Де забираєте в Одесі та висаджуєте у Кишиневі?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Працюємо від дверей до дверей: забираємо з будь-якої адреси в Одесі та доставляємо за адресою у Кишиневі або прямо в аеропорт KIV."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Скільки коштує трансфер та що входить у ціну?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Індивідуальний трансфер коштує від 180€ за автомобіль. У вартість включені паливо, подача авто, перевезення багажу та очікування на кордоні."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Чим трансфер кращий за автобус Одеса — Кишинів?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Без прив'язки до розкладу та вокзалів, без пересадок із валізами та з набагато швидшим проходженням кордону на легковому авто чи мінівені."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Які документи потрібні та чи можна з дітьми або тваринами?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Потрібен дійсний закордонний паспорт. Дитячі крісла надаємо безкоштовно за попереднім запитом, можливе перевезення тварин із ветпаспортом."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body class="route-page">
+<nav class="lang-switch" aria-label="Мова сайту">
+  <span class="lang-switch__item is-active" aria-current="page">UA</span>
+  <a href="../ru/routes/odesa-chisinau.html" class="lang-switch__item" hreflang="ru" lang="ru">RU</a>
+</nav>
 <div class="noise" aria-hidden="true"></div>
 <div class="route-stamp-fade-left" aria-hidden="true"></div>
 <div class="route-stamp-fade-right" aria-hidden="true"></div>
 <div class="float-nav">
-  <a href="https://t.me/ValentinkaTransfer?text=Привіт!%20Хочу%20трансфер%20Одеса%20—%20Кишинів" target="_blank" rel="noopener noreferrer" class="float-nav__btn float-nav__btn--gold">Забронювати</a>
+  <a href="https://t.me/ValentinkaTransfer?text=%D0%9F%D1%80%D0%B8%D0%B2%D1%96%D1%82%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%82%D1%80%D0%B0%D0%BD%D1%81%D1%84%D0%B5%D1%80%20%D0%9E%D0%B4%D0%B5%D1%81%D0%B0%20%E2%80%94%20%D0%9A%D0%B8%D1%88%D0%B8%D0%BD%D1%96%D0%B2" target="_blank" rel="noopener noreferrer" class="float-nav__btn float-nav__btn--gold">Забронювати</a>
   <a href="#calc" class="float-nav__btn float-nav__btn--outline">Калькулятор</a>
 </div>
 <main>
 <section class="route-hero section">
   <div class="container">
-    <nav class="breadcrumb" aria-label="Хлібні крихти"><ol>
+    <nav class="breadcrumb" aria-label="Напрямки"><ol>
       <li><a href="../index.html">Головна</a></li><li aria-hidden="true">›</li>
       <li><a href="../index.html#routes">Напрямки</a></li><li aria-hidden="true">›</li>
       <li aria-current="page">Одеса — Кишинів</li>
     </ol></nav>
+    <h1 class="route-hero__title">Трансфер Одеса — Кишинів <span class="gold">від 180€</span></h1>
     <div class="route-chip route-chip--hero">
       <span class="route-chip__from"><span class="flag flag--ua"></span>Одеса</span>
       <span class="route-chip__mid">~3 год · від 180€</span>
       <span class="route-chip__to">Кишинів<span class="flag flag--md"></span></span>
     </div>
-    <!-- Плашка найближчої поїздки -->
-        <div class="next-trip">
+    <div class="next-trip">
       <div class="next-trip__header">
         <div class="next-trip__label">Рейтинг цієї поїздки</div>
         <div class="next-trip__info" id="satisfactionScore"></div>
@@ -168,10 +281,31 @@
 </section>
 <section class="section">
   <div class="container">
+    <p style="color:var(--text-muted);font-size:14px;line-height:1.7;margin-bottom:12px;">
+      Кишинів — найближча до Одеси іноземна столиця та головний міжнародний авіахаб для мешканців півдня України. Індивідуальний трансфер Одеса — Кишинів триває близько 2–4 годин від дверей до дверей: водій забирає вас за адресою в Одесі, допомагає на кордоні та привозить прямо до потрібної адреси чи аеропорту в Кишиневі — без пересадок та очікування рейсового автобуса.
+    </p>
     <p style="color:var(--text-muted);font-size:14px;line-height:1.7;margin-bottom:20px;">
-      Кишинів — найближча до Одеси іноземна столиця. Лише кілька годин дороги відокремлюють чорноморську перлину від молдовської столиці з її широкими бульварами, виноградниками на околицях та особливою балканською неспішністю. Маршрут популярний серед ділових мандрівників та тих, хто відвідує родичів.
+      На відміну від автобуса Одеса — Кишинів, поїздка на приватному авто підлаштовується під ваш графік і час вильоту, має просторий багажник для валіз і комфортна для сімей із дітьми та тваринами.
     </p>
     <div id="routeMap" class="route-map__leaflet"></div>
+    <div class="route-details">
+      <div class="route-details__card">
+        <div class="route-details__title">Вартість і класи автомобілів</div>
+        <ul class="route-details__list">
+          <li><strong>Базовий тариф:</strong> від 180€ за індивідуальний автомобіль (~180 км).</li>
+        <li><strong>Автопарк на вибір:</strong> седан KIA K5, електромобілі Denza N7 і BYD Song L, кросовер Nissan X-Trail, мінівен Mercedes (до 8 місць).</li>
+        <li><strong>У ціну включено:</strong> подача за адресою, паливо, дорожні збори, перевезення багажу та безкоштовні дитячі крісла за запитом.</li>
+        </ul>
+      </div>
+      <div class="route-details__card">
+        <div class="route-details__title">Дорога, кордон і документи</div>
+        <ul class="route-details__list">
+          <li><strong>Час у дорозі:</strong> у середньому ~3 год від дверей до дверей.</li>
+        <li><strong>Пункти пропуску:</strong> Паланка (Маяки — Удобне), Старокозаче або Кучурган.</li>
+        <li><strong>Документи:</strong> дійсний закордонний паспорт, страховка, документи на дітей/тварин. Водій допомагає на кожному етапі КПП.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
 <section class="section" id="calc">
@@ -182,22 +316,23 @@
         <div class="ticket__field"><label class="ticket__label" for="calcFrom">Звідки</label>
           <select id="calcFrom" class="ticket__select has-value">
             <option value="" disabled>Місто відправки</option>
-            <optgroup label="Україна">
-              <option value="Київ">Київ</option>
-              <option value="Львів">Львів</option>
-              <option value="Одеса" selected>Одеса</option>
-              <option value="Харків">Харків</option><option value="Дніпро">Дніпро</option>
-            </optgroup>
+              <optgroup label="Україна"><option value="Одеса" selected>Одеса</option><option value="Київ">Київ</option><option value="Львів">Львів</option><option value="Миколаїв">Миколаїв</option><option value="Херсон">Херсон</option><option value="Харків">Харків</option><option value="Дніпро">Дніпро</option></optgroup>
+              <optgroup label="Молдова"><option value="Кишинів">Кишинів</option><option value="Аеропорт Кишинева (KIV)">Аеропорт Кишинева (KIV)</option></optgroup>
+              <optgroup label="Польща"><option value="Варшава">Варшава</option><option value="Краків">Краків</option><option value="Вроцлав">Вроцлав</option><option value="Гданськ">Гданськ</option></optgroup>
+              <optgroup label="Румунія"><option value="Бухарест">Бухарест</option></optgroup>
+              <optgroup label="Болгарія"><option value="Софія">Софія</option></optgroup>
+              <optgroup label="Німеччина"><option value="Берлін">Берлін</option></optgroup>
           </select>
         </div>
         <div class="ticket__field"><label class="ticket__label" for="calcTo">Куди</label>
           <select id="calcTo" class="ticket__select has-value">
             <option value="" disabled>Місто прибуття</option>
-            <optgroup label="Польща"><option value="Варшава">Варшава</option><option value="Краків">Краків</option><option value="Вроцлав">Вроцлав</option><option value="Гданськ">Гданськ</option></optgroup>
-            <optgroup label="Румунія"><option value="Бухарест">Бухарест</option></optgroup>
-            <optgroup label="Молдова"><option value="Кишинів" selected>Кишинів</option></optgroup>
-            <optgroup label="Болгарія"><option value="Софія">Софія</option></optgroup>
-            <optgroup label="Німеччина"><option value="Берлін">Берлін</option></optgroup>
+              <optgroup label="Україна"><option value="Одеса">Одеса</option><option value="Київ">Київ</option><option value="Львів">Львів</option><option value="Миколаїв">Миколаїв</option><option value="Херсон">Херсон</option><option value="Харків">Харків</option><option value="Дніпро">Дніпро</option></optgroup>
+              <optgroup label="Молдова"><option value="Кишинів" selected>Кишинів</option><option value="Аеропорт Кишинева (KIV)">Аеропорт Кишинева (KIV)</option></optgroup>
+              <optgroup label="Польща"><option value="Варшава">Варшава</option><option value="Краків">Краків</option><option value="Вроцлав">Вроцлав</option><option value="Гданськ">Гданськ</option></optgroup>
+              <optgroup label="Румунія"><option value="Бухарест">Бухарест</option></optgroup>
+              <optgroup label="Болгарія"><option value="Софія">Софія</option></optgroup>
+              <optgroup label="Німеччина"><option value="Берлін">Берлін</option></optgroup>
           </select>
         </div>
       </div>
@@ -216,7 +351,7 @@
         <button type="button" class="ticket__order-btn" id="ticketOrderBtn" hidden>Замовити поїздку</button>
         <button type="button" class="ticket__reset-btn" id="ticketResetBtn" hidden>Розрахувати іншу поїздку</button>
         <div class="ticket__order-phone" id="ticketOrderPhone">
-          <input type="tel" id="ticketPhone" class="ticket__input ticket__phone-input" placeholder="Введіть телефон для бронювання" inputmode="numeric" maxlength="16" value="">
+          <input type="tel" id="ticketPhone" class="ticket__input ticket__phone-input" placeholder="+380 / +373 / +48 — телефон" inputmode="tel" maxlength="20" value="">
         </div>
       </div>
     </div></div>
@@ -226,9 +361,12 @@
   <div class="container">
     <h2 class="section__title section__title--center">Поширені запитання</h2>
     <div class="faq__list">
-      <details class="faq__item"><summary class="faq__q">Скільки часу?</summary><div class="faq__a"><p>2–4 години залежно від кордону.</p></div></details>
-      <details class="faq__item"><summary class="faq__q">Яким кордоном їдемо?</summary><div class="faq__a"><p>Через Паланку або Кучурган.</p></div></details>
-      <details class="faq__item"><summary class="faq__q">Де висаджуєте у Кишиневі?</summary><div class="faq__a"><p>Безпосередньо за вашою адресою.</p></div></details>
+      <details class="faq__item"><summary class="faq__q">Скільки часу займає дорога Одеса — Кишинів?</summary><div class="faq__a"><p>У середньому 2–4 години залежно від завантаженості пунктів пропуску на кордоні.</p></div></details>
+      <details class="faq__item"><summary class="faq__q">Яким кордоном їдемо?</summary><div class="faq__a"><p>Зазвичай через КПП Паланка (Маяки — Удобне), Старокозаче або Кучурган — обираємо найшвидший на момент поїздки.</p></div></details>
+      <details class="faq__item"><summary class="faq__q">Де забираєте в Одесі та висаджуєте у Кишиневі?</summary><div class="faq__a"><p>Працюємо від дверей до дверей: забираємо з будь-якої адреси в Одесі та доставляємо за адресою у Кишиневі або прямо в аеропорт KIV.</p></div></details>
+      <details class="faq__item"><summary class="faq__q">Скільки коштує трансфер та що входить у ціну?</summary><div class="faq__a"><p>Індивідуальний трансфер коштує від 180€ за автомобіль. У вартість включені паливо, подача авто, перевезення багажу та очікування на кордоні.</p></div></details>
+      <details class="faq__item"><summary class="faq__q">Чим трансфер кращий за автобус Одеса — Кишинів?</summary><div class="faq__a"><p>Без прив'язки до розкладу та вокзалів, без пересадок із валізами та з набагато швидшим проходженням кордону на легковому авто чи мінівені.</p></div></details>
+      <details class="faq__item"><summary class="faq__q">Які документи потрібні та чи можна з дітьми або тваринами?</summary><div class="faq__a"><p>Потрібен дійсний закордонний паспорт. Дитячі крісла надаємо безкоштовно за попереднім запитом, можливе перевезення тварин із ветпаспортом.</p></div></details>
     </div>
   </div>
 </section>
@@ -242,12 +380,12 @@
       <a href="https://wa.me/380990868441" target="_blank" rel="noopener noreferrer" class="footer__msg-btn" aria-label="WhatsApp"><img src="https://www.svgrepo.com/show/521923/whatsapp.svg" alt="WhatsApp" width="28" height="28"></a>
       <a href="tel:+380990868441" class="footer__msg-btn" aria-label="Телефон"><img src="https://www.svgrepo.com/show/529436/call-medicine.svg" alt="Телефон" width="28" height="28"></a>
       <a href="https://www.instagram.com/odessa_chisnau" target="_blank" rel="noopener noreferrer" class="footer__msg-btn" aria-label="Instagram"><img src="https://www.svgrepo.com/show/458756/insta.svg" alt="Instagram" width="28" height="28"></a>
-      <a href="https://facebook.com/lctransfer" target="_blank" rel="noopener noreferrer" class="footer__msg-btn" aria-label="Facebook"><img src="https://www.svgrepo.com/show/521654/facebook.svg" alt="Facebook" width="28" height="28"></a>
+      <a href="https://www.facebook.com/share/1Cx5TRkjwX/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" class="footer__msg-btn" aria-label="Facebook"><img src="https://www.svgrepo.com/show/521654/facebook.svg" alt="Facebook" width="28" height="28"></a>
       <a href="https://www.tiktok.com/@transferlacar" target="_blank" rel="noopener noreferrer" class="footer__msg-btn" aria-label="TikTok"><img src="https://www.svgrepo.com/show/455372/tiktok.svg" alt="TikTok" width="28" height="28"></a>
     </div>
     <div class="footer__contact-form">
       <div class="footer__contact-row">
-        <input type="tel" class="footer__contact-input" id="contactPhone" placeholder="Введіть номер телефону" inputmode="numeric" maxlength="16" value="">
+        <input type="tel" class="footer__contact-input" id="contactPhone" placeholder="Номер телефону (+380 / +373 / +48)" inputmode="tel" maxlength="20" value="">
         <input type="text" class="footer__contact-input" id="contactName" placeholder="Ваше ім'я">
       </div>
       <textarea class="footer__contact-textarea" id="contactMsg" placeholder="Або напишіть нам і ми з Вами зв'яжемось..."></textarea>
@@ -255,16 +393,20 @@
     </div>
     <nav class="footer__nav" aria-label="Навігація">
       <div class="footer__col"><h4 class="footer__col-title">Маршрути</h4><ul>
-        <li><a href="kyiv-warsaw.html">Київ — Варшава</a></li>
-        <li><a href="kyiv-bucharest.html">Київ — Бухарест</a></li>
+        <li><a href="odesa-chisinau.html">Одеса — Кишинів</a></li>
+        <li><a href="chisinau-odesa.html">Кишинів — Одеса</a></li>
+        <li><a href="odesa-chisinau-airport.html">Одеса — Аеропорт KIV</a></li>
+        <li><a href="chisinau-airport-odesa.html">Аеропорт KIV — Одеса</a></li>
+        <li><a href="mykolaiv-chisinau.html">Миколаїв — Кишинів</a></li>
+        <li><a href="kherson-chisinau.html">Херсон — Кишинів</a></li>
         <li><a href="kyiv-chisinau.html">Київ — Кишинів</a></li>
-        <li><a href="lviv-warsaw.html">Львів — Варшава</a></li>
-        <li><a href="kyiv-berlin.html">Київ — Берлін</a></li>
+        <li><a href="kyiv-warsaw.html">Київ — Варшава</a></li>
       </ul></div>
       <div class="footer__col"><h4 class="footer__col-title">Інформація</h4><ul>
         <li><a href="../index.html#faq">FAQ</a></li>
         <li><a href="#calc">Калькулятор</a></li>
         <li><a href="../privacy.html">Конфіденційність</a></li>
+        <li><a href="../ru/routes/odesa-chisinau.html" hreflang="ru">Русская версия</a></li>
       </ul></div>
     </nav>
   </div>
@@ -272,13 +414,13 @@
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-(function(){
+document.addEventListener('DOMContentLoaded', function(){
   if(typeof L==='undefined') return;
   var map=L.map('routeMap',{zoomControl:true,scrollWheelZoom:false});
   L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:18}).addTo(map);
   var from=[46.4825,30.7233],to=[47.0105,28.8638];
   fetch('https://router.project-osrm.org/route/v1/driving/30.7233,46.4825;28.8638,47.0105?overview=full&geometries=geojson')
-    .then(function(r){return r.json();}).then(function(data){
+    .then(function(res){return res.json();}).then(function(data){
       if(!data.routes||!data.routes[0]) throw new Error();
       var coords=data.routes[0].geometry.coordinates.map(function(c){return[c[1],c[0]];});
       L.polyline(coords,{color:'#e8c56c',weight:4,opacity:0.9}).addTo(map);
@@ -290,7 +432,7 @@
       L.circleMarker(from,{radius:9,fillColor:'#e8c56c',color:'#fff',weight:2,fillOpacity:1}).addTo(map).bindPopup('<b>Одеса</b>').openPopup();
       L.circleMarker(to,{radius:9,fillColor:'#e8c56c',color:'#fff',weight:2,fillOpacity:1}).addTo(map).bindPopup('<b>Кишинів</b>');
     });
-})();
+});
 </script>
 <script>
 (function(){
@@ -326,8 +468,6 @@
   document.documentElement.style.overflowX='hidden';document.body.style.overflowX='hidden';
 })();
 </script>
-<script src="../main.js"></script>
+<script src="../main.js" defer></script>
 </body>
 </html>
-
-

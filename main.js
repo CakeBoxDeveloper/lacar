@@ -27,7 +27,64 @@ async function sendToTelegram(text) {
   }
 }
 
-/* ===== HELPERS: HTML-escape + UA phone validation ===== */
+/* ===== ANALYTICS & LOCALE HELPERS ===== */
+const IS_RU = (document.documentElement.lang || '').toLowerCase().startsWith('ru');
+const TXT = IS_RU ? {
+  phoneEmpty: 'Введите номер телефона',
+  phoneTooShort: 'Номер слишком короткий (минимум 9 цифр после кода)',
+  phoneInvalidCode: 'Неверный код оператора Украины. Пример: +380 50 123 45 67',
+  phoneInvalidFormat: 'Проверьте формат номера. Пример: +380..., +373..., +48...',
+  phoneFake: 'Похоже на несуществующий номер. Проверьте, пожалуйста',
+  orderBtnPrefix: 'Заказать поездку по номеру ',
+  sending: 'Отправляем...',
+  sent: 'Отправлено',
+  sendBtn: 'Отправить',
+  orderToastOk: 'Заказ отправлен! Мы свяжемся с вами.',
+  orderToastErr: 'Ошибка. Попробуйте ещё раз или напишите напрямую.',
+  msgToastOk: 'Сообщение отправлено!',
+  msgToastErr: 'Ошибка отправки. Напишите нам напрямую.',
+  phonePlaceholder: 'Введите телефон для бронирования',
+  contactPhonePlaceholder: 'Введите номер телефона',
+  notSpecified: 'Не указано',
+  distPrefix: '~',
+  distUnit: 'км',
+  hourUnit: 'ч',
+  countdown: (h, m) => `через ${h} ч ${m} мин`,
+} : {
+  phoneEmpty: 'Введіть номер телефону',
+  phoneTooShort: 'Номер неповний: перевірте кількість цифр',
+  phoneInvalidCode: 'Невірний код оператора України. Приклад: +380 50 123 45 67',
+  phoneInvalidFormat: 'Перевірте формат номера. Приклад: +380..., +373..., +48...',
+  phoneFake: 'Схоже на неіснуючий номер. Перевірте, будь ласка',
+  orderBtnPrefix: 'Замовити поїздку за номером ',
+  sending: 'Надсилаємо...',
+  sent: 'Надіслано',
+  sendBtn: 'Відправити',
+  orderToastOk: 'Замовлення надіслано! Ми зв\'яжемося з Вами.',
+  orderToastErr: 'Помилка. Спробуйте ще раз або напишіть напряму.',
+  msgToastOk: 'Повідомлення надіслано!',
+  msgToastErr: 'Помилка відправки. Напишіть нам напряму.',
+  phonePlaceholder: 'Введіть телефон для бронювання',
+  contactPhonePlaceholder: 'Введіть номер телефону',
+  notSpecified: 'Не вказано',
+  distPrefix: '~',
+  distUnit: 'км',
+  hourUnit: 'год',
+  countdown: (h, m) => `через ${h} год ${m} хв`,
+};
+
+function trackEvent(eventName, params) {
+  try {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', eventName, params || {});
+    }
+    if (Array.isArray(window.dataLayer)) {
+      window.dataLayer.push(Object.assign({ event: eventName }, params || {}));
+    }
+  } catch {}
+}
+
+/* ===== HELPERS: HTML-escape + International phone validation ===== */
 function escapeHtml(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;')
@@ -35,36 +92,134 @@ function escapeHtml(s) {
     .replace(/>/g, '&gt;');
 }
 
-const UA_PHONE_PREFIX = '+380';
-// Мобільні коди операторів України (після +380). За потреби — додайте сюди нові.
-const UA_MOBILE_CODES = ['39','50','63','66','67','68','73','89','91','92','93','94','95','96','97','98','99'];
+const UA_MOBILE_CODES = ['39','50','63','66','67','68','73','75','77','89','91','92','93','94','95','96','97','98','99'];
+const MD_LOCAL_PREFIXES = ['60','61','62','64','65','69','76','78','79'];
+const KNOWN_COUNTRY_PREFIXES = ['380','373','359','420','421','370','371','372','48','49','40','43','44','39','33','34','31','32','36'];
 
-// Дістає 9 цифр національної частини з будь-якого вводу:
-// "+380501234567", "380501234567", "0501234567", "+38 (050) 123-45-67"
-function uaNormalizeDigits(raw) {
-  let d = String(raw || '').replace(/\D/g, '');
-  if (d.startsWith('380')) d = d.slice(3);
-  else if (d.startsWith('80')) d = d.slice(2);
-  else if (d.startsWith('0')) d = d.slice(1);
-  return d.replace(/^0+/, '').slice(0, 9);
+function normalizePhone(raw) {
+  let s = String(raw || '').trim();
+  const hasPlus = s.startsWith('+');
+  let d = s.replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('00') && d.length > 4) {
+    return '+' + d.slice(2, 17);
+  }
+  if (hasPlus) {
+    return '+' + d.slice(0, 15);
+  }
+  if (d.startsWith('380')) return '+' + d.slice(0, 12);
+  if (d.startsWith('80') && d.length >= 10) return '+3' + d.slice(0, 11);
+  if (d.startsWith('0')) {
+    if (d.length === 9 && MD_LOCAL_PREFIXES.includes(d.slice(1, 3))) {
+      return '+373' + d.slice(1);
+    }
+    return '+380' + d.slice(1, 10);
+  }
+  if (KNOWN_COUNTRY_PREFIXES.some(p => d.startsWith(p))) {
+    return '+' + d.slice(0, 15);
+  }
+  return '+' + d.slice(0, 15);
+}
+
+function isGarbageDigits(sub) {
+  if (!sub || sub.length < 6) return true;
+  if (new Set(sub).size <= 2) return true;
+  if (/(\d)\1{4,}/.test(sub)) return true;
+  if ('0123456789012345'.includes(sub) || '9876543210987654'.includes(sub)) return true;
+  if (sub.length >= 8) {
+    const tail = sub.slice(2);
+    if (new Set(tail).size <= 2 || '0123456789012345'.includes(tail) || '9876543210987654'.includes(tail)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function uaPhoneValidate(value) {
-  const d = uaNormalizeDigits(value);
-  if (d.length === 0) {
-    return { ok: false, empty: true, msg: 'Введіть номер телефону' };
+  const raw = String(value || '').trim();
+  const rawDigits = raw.replace(/\D/g, '');
+  if (!rawDigits) {
+    return { ok: false, empty: true, msg: TXT.phoneEmpty };
   }
-  if (d.length < 9) {
-    return { ok: false, partial: true, msg: 'Номер неповний: після +380 потрібно 9 цифр' };
+
+  const normalized = normalizePhone(raw);
+  const d = normalized.slice(1); // digits without '+'
+
+  if (!d || d.startsWith('0')) {
+    return { ok: false, partial: true, msg: TXT.phoneInvalidFormat };
   }
-  if (!UA_MOBILE_CODES.includes(d.slice(0, 2))) {
-    return { ok: false, msg: 'Невірний код оператора. Приклад: +380 50 123 45 67' };
+
+  // Ukraine: +380 + 9 digits
+  if (d.startsWith('380')) {
+    const nat = d.slice(3);
+    if (nat.length < 9) return { ok: false, partial: true, msg: TXT.phoneTooShort };
+    if (nat.length > 9) return { ok: false, msg: TXT.phoneInvalidFormat };
+    if (!UA_MOBILE_CODES.includes(nat.slice(0, 2))) {
+      return { ok: false, msg: TXT.phoneInvalidCode };
+    }
+    if (isGarbageDigits(nat.slice(2)) || isGarbageDigits(nat)) {
+      return { ok: false, msg: TXT.phoneFake };
+    }
+    return { ok: true, value: '+' + d };
   }
-  const sub = d.slice(2); // 7 цифр абонента
-  if (new Set(sub).size <= 2 || '0123456789'.includes(sub) || '9876543210'.includes(sub)) {
-    return { ok: false, msg: 'Схоже на неіснуючий номер. Перевірте, будь ласка' };
+
+  // Moldova: +373 + 8 digits (mobile 6x/7x or landline 2x/3x/5x)
+  if (d.startsWith('373')) {
+    const nat = d.slice(3);
+    if (nat.length < 8) return { ok: false, partial: true, msg: TXT.phoneTooShort };
+    if (nat.length > 8) return { ok: false, msg: TXT.phoneInvalidFormat };
+    if (!/^[23567]/.test(nat)) return { ok: false, msg: TXT.phoneInvalidFormat };
+    if (isGarbageDigits(nat)) return { ok: false, msg: TXT.phoneFake };
+    return { ok: true, value: '+' + d };
   }
-  return { ok: true, value: UA_PHONE_PREFIX + d };
+
+  // Poland: +48 + 9 digits
+  if (d.startsWith('48')) {
+    const nat = d.slice(2);
+    if (nat.length < 9) return { ok: false, partial: true, msg: TXT.phoneTooShort };
+    if (nat.length > 9 || !/^[4-8]/.test(nat)) return { ok: false, msg: TXT.phoneInvalidFormat };
+    if (isGarbageDigits(nat)) return { ok: false, msg: TXT.phoneFake };
+    return { ok: true, value: '+' + d };
+  }
+
+  // Romania: +40 + 9 digits
+  if (d.startsWith('40')) {
+    const nat = d.slice(2);
+    if (nat.length < 9) return { ok: false, partial: true, msg: TXT.phoneTooShort };
+    if (nat.length > 9 || !/^[237]/.test(nat)) return { ok: false, msg: TXT.phoneInvalidFormat };
+    if (isGarbageDigits(nat)) return { ok: false, msg: TXT.phoneFake };
+    return { ok: true, value: '+' + d };
+  }
+
+  // Germany: +49 + 10..12 digits
+  if (d.startsWith('49')) {
+    const nat = d.slice(2);
+    if (nat.length < 10) return { ok: false, partial: true, msg: TXT.phoneTooShort };
+    if (nat.length > 12 || !/^[1-9]/.test(nat)) return { ok: false, msg: TXT.phoneInvalidFormat };
+    if (isGarbageDigits(nat)) return { ok: false, msg: TXT.phoneFake };
+    return { ok: true, value: '+' + d };
+  }
+
+  // Bulgaria: +359 + 8..9 digits
+  if (d.startsWith('359')) {
+    const nat = d.slice(3);
+    if (nat.length < 8) return { ok: false, partial: true, msg: TXT.phoneTooShort };
+    if (nat.length > 9 || !/^[2-9]/.test(nat)) return { ok: false, msg: TXT.phoneInvalidFormat };
+    if (isGarbageDigits(nat)) return { ok: false, msg: TXT.phoneFake };
+    return { ok: true, value: '+' + d };
+  }
+
+  // Other international E.164 numbers: 10..15 digits
+  if (d.length < 10) {
+    return { ok: false, partial: true, msg: TXT.phoneTooShort };
+  }
+  if (d.length > 15) {
+    return { ok: false, msg: TXT.phoneInvalidFormat };
+  }
+  if (isGarbageDigits(d.slice(2))) {
+    return { ok: false, msg: TXT.phoneFake };
+  }
+  return { ok: true, value: '+' + d };
 }
 
 // Показує/ховає повідомлення про помилку під полем телефону
@@ -90,56 +245,13 @@ function uaPhoneShowError(input, msg) {
   }
 }
 
-/* ===== SECTION TITLE SCOREBOARD ===== */
-(function() {
-  // Глобальний лічильник фрейму — всі заголовки синхронізовані
-  let globalFrame = 0;
-  setInterval(() => { globalFrame++; }, 300);
-
-  document.querySelectorAll('.section__title').forEach(el => {
-    const text = el.textContent.trim().toUpperCase();
-    
-    el.innerHTML = text.split('').map(ch => {
-      if (ch === ' ') return '<span class="char char--space">&nbsp;</span>';
-      return `<span class="char">${ch}</span>`;
-    }).join('');
-
-    const chars = el.querySelectorAll('.char:not(.char--space)');
-    const total = chars.length;
-    if (!total) return;
-
-    // Кожен заголовок має власний офсет щоб анімації не збігались
-    const offset = Math.floor(Math.random() * total);
-
-    function tick() {
-      const frame = (globalFrame + offset) % total;
-      chars.forEach((ch, i) => {
-        const dist = (frame - i + total * 10) % total;
-        if (dist === 0) {
-          ch.className = 'char lit';
-        } else if (dist === 1) {
-          ch.className = 'char dim1';
-        } else if (dist === 2) {
-          ch.className = 'char dim2';
-        } else if (dist === 3) {
-          ch.className = 'char dim3';
-        } else {
-          ch.className = 'char';
-        }
-      });
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  });
-})();
-
-/* ===== NEXT TRIP COUNTDOWN ===== */
+/* ===== NEXT TRIP COUNTDOWN (skip when route satisfaction rating is active) ===== */
 (function() {
   const infoEl = document.querySelector('.next-trip__info');
-  if (!infoEl) return;
+  if (!infoEl || infoEl.id === 'satisfactionScore') return;
 
   const path = window.location.pathname;
-  const match = path.match(/routes\/([^.]+)\.html/);
+  const match = path.match(/(?:\/ru)?\/routes\/([^.]+)\.html/);
   if (!match) return;
   const key = match[1];
 
@@ -149,11 +261,10 @@ function uaPhoneShowError(input, msg) {
     if (diff <= 0) return null;
     const h = Math.floor(diff / 3600000);
     const m = Math.floor((diff % 3600000) / 60000);
-    return `через ${h} год ${m} хв`;
+    return TXT.countdown(h, m);
   }
 
-  // Визначаємо базовий URL для trips.json
-  const base = window.location.origin + window.location.pathname.replace(/routes\/.*/, '');
+  const base = window.location.origin + path.replace(/(?:ru\/)?routes\/.*/, '');
 
   fetch(base + 'trips.json?_=' + Date.now())
     .then(r => r.json())
@@ -161,14 +272,13 @@ function uaPhoneShowError(input, msg) {
       const cd = getCountdown(data[key]);
       if (cd) {
         infoEl.textContent = cd;
-        // Оновлюємо кожні 30 сек
         setInterval(() => {
           const newCd = getCountdown(data[key]);
           if (newCd) infoEl.textContent = newCd;
         }, 30000);
       }
     })
-    .catch(() => {}); // якщо файл недоступний — нічого не показуємо
+    .catch(() => {});
 })();
 const heroVideo = document.getElementById('heroVideo');
 if (heroVideo) {
@@ -273,26 +383,70 @@ dateInput?.addEventListener('input', (e) => {
   calcUpdate();
 });
 
-/* ===== CALCULATOR — LIVE ===== */
-// Расстояния: from → to в км
+/* ===== CALCULATOR — LIVE (BIDIRECTIONAL + UK/RU) ===== */
+const CANON_CITY = {
+  'Київ': 'Київ', 'Киев': 'Київ',
+  'Львів': 'Львів', 'Львов': 'Львів',
+  'Одеса': 'Одеса', 'Одесса': 'Одеса',
+  'Харків': 'Харків', 'Харьков': 'Харків',
+  'Дніпро': 'Дніпро', 'Днепр': 'Дніпро',
+  'Миколаїв': 'Миколаїв', 'Николаев': 'Миколаїв',
+  'Херсон': 'Херсон',
+  'Варшава': 'Варшава',
+  'Краків': 'Краків', 'Краков': 'Краків',
+  'Вроцлав': 'Вроцлав',
+  'Гданськ': 'Гданськ', 'Гданьск': 'Гданськ',
+  'Бухарест': 'Бухарест',
+  'Кишинів': 'Кишинів', 'Кишинёв': 'Кишинів', 'Кишинев': 'Кишинів',
+  'Аеропорт Кишинева (KIV)': 'Аеропорт Кишинева (KIV)',
+  'Аэропорт Кишинёва (KIV)': 'Аеропорт Кишинева (KIV)',
+  'Софія': 'Софія', 'София': 'Софія',
+  'Берлін': 'Берлін', 'Берлин': 'Берлін',
+};
+
+// Расстояния: from → to в км (симметричный поиск)
 const DISTANCES = {
-  'Київ':     { 'Варшава':780, 'Краків':740, 'Вроцлав':990, 'Гданськ':1150, 'Бухарест':1050, 'Кишинів':470, 'Софія':1480, 'Берлін':1580 },
-  'Львів':    { 'Варшава':540, 'Краків':440, 'Вроцлав':780, 'Гданськ':960,  'Бухарест':1050, 'Кишинів':670, 'Софія':1500, 'Берлін':1370 },
-  'Одеса':    { 'Варшава':1200,'Краків':1150,'Вроцлав':1400,'Гданськ':1560, 'Бухарест':430,  'Кишинів':180, 'Софія':1050, 'Берлін':1780 },
-  'Харків':   { 'Варшава':1400,'Краків':1350,'Вроцлав':1600,'Гданськ':1760, 'Бухарест':1200, 'Кишинів':730, 'Софія':1650, 'Берлін':1980 },
-  'Дніпро':   { 'Варшава':1300,'Краків':1250,'Вроцлав':1500,'Гданськ':1660, 'Бухарест':980,  'Кишинів':610, 'Софія':1550, 'Берлін':1880 },
-  'Миколаїв': { 'Кишинів':310 },
+  'Київ':     { 'Варшава':780, 'Краків':740, 'Вроцлав':990, 'Гданськ':1150, 'Бухарест':1050, 'Кишинів':470, 'Аеропорт Кишинева (KIV)':470, 'Софія':1480, 'Берлін':1580 },
+  'Львів':    { 'Варшава':540, 'Краків':440, 'Вроцлав':780, 'Гданськ':960,  'Бухарест':1050, 'Кишинів':670, 'Аеропорт Кишинева (KIV)':670, 'Софія':1500, 'Берлін':1370 },
+  'Одеса':    { 'Варшава':1200,'Краків':1150,'Вроцлав':1400,'Гданськ':1560, 'Бухарест':430,  'Кишинів':180, 'Аеропорт Кишинева (KIV)':175, 'Софія':1050, 'Берлін':1780 },
+  'Харків':   { 'Варшава':1400,'Краків':1350,'Вроцлав':1600,'Гданськ':1760, 'Бухарест':1200, 'Кишинів':730, 'Аеропорт Кишинева (KIV)':730, 'Софія':1650, 'Берлін':1980 },
+  'Дніпро':   { 'Варшава':1300,'Краків':1250,'Вроцлав':1500,'Гданськ':1660, 'Бухарест':980,  'Кишинів':610, 'Аеропорт Кишинева (KIV)':610, 'Софія':1550, 'Берлін':1880 },
+  'Миколаїв': { 'Кишинів':310, 'Аеропорт Кишинева (KIV)':310 },
+  'Херсон':   { 'Кишинів':380, 'Аеропорт Кишинева (KIV)':380 },
 };
 
 // Час в пути (часы)
 const HOURS = {
-  'Київ':     { 'Варшава':14, 'Краків':13, 'Вроцлав':16, 'Гданськ':18, 'Бухарест':16, 'Кишинів':8,  'Софія':22, 'Берлін':24 },
-  'Львів':    { 'Варшава':8,  'Краків':7,  'Вроцлав':13, 'Гданськ':15, 'Бухарест':17, 'Кишинів':11, 'Софія':23, 'Берлін':20 },
-  'Одеса':    { 'Варшава':18, 'Краків':17, 'Вроцлав':21, 'Гданськ':23, 'Бухарест':7,  'Кишинів':3,  'Софія':16, 'Берлін':26 },
-  'Харків':   { 'Варшава':20, 'Краків':19, 'Вроцлав':23, 'Гданськ':25, 'Бухарест':18, 'Кишинів':11, 'Софія':24, 'Берлін':28 },
-  'Дніпро':   { 'Варшава':19, 'Краків':18, 'Вроцлав':22, 'Гданськ':24, 'Бухарест':15, 'Кишинів':9,  'Софія':23, 'Берлін':27 },
-  'Миколаїв': { 'Кишинів':5 },
+  'Київ':     { 'Варшава':14, 'Краків':13, 'Вроцлав':16, 'Гданськ':18, 'Бухарест':16, 'Кишинів':8,  'Аеропорт Кишинева (KIV)':8,  'Софія':22, 'Берлін':24 },
+  'Львів':    { 'Варшава':8,  'Краків':7,  'Вроцлав':13, 'Гданськ':15, 'Бухарест':17, 'Кишинів':11, 'Аеропорт Кишинева (KIV)':11, 'Софія':23, 'Берлін':20 },
+  'Одеса':    { 'Варшава':18, 'Краків':17, 'Вроцлав':21, 'Гданськ':23, 'Бухарест':7,  'Кишинів':3,  'Аеропорт Кишинева (KIV)':3,  'Софія':16, 'Берлін':26 },
+  'Харків':   { 'Варшава':20, 'Краків':19, 'Вроцлав':23, 'Гданськ':25, 'Бухарест':18, 'Кишинів':11, 'Аеропорт Кишинева (KIV)':11, 'Софія':24, 'Берлін':28 },
+  'Дніпро':   { 'Варшава':19, 'Краків':18, 'Вроцлав':22, 'Гданськ':24, 'Бухарест':15, 'Кишинів':9,  'Аеропорт Кишинева (KIV)':9,  'Софія':23, 'Берлін':27 },
+  'Миколаїв': { 'Кишинів':5,  'Аеропорт Кишинева (KIV)':5 },
+  'Херсон':   { 'Кишинів':6,  'Аеропорт Кишинева (KIV)':6 },
 };
+
+const PRICE_OVERRIDES = {
+  'Одеса|Аеропорт Кишинева (KIV)': 180,
+};
+
+function getRouteMetrics(rawFrom, rawTo) {
+  const from = CANON_CITY[rawFrom] || rawFrom;
+  const to   = CANON_CITY[rawTo]   || rawTo;
+  if (!from || !to || from === to) return null;
+
+  let km = DISTANCES[from]?.[to];
+  let hours = HOURS[from]?.[to];
+  let price = PRICE_OVERRIDES[`${from}|${to}`];
+
+  if (km == null) {
+    km = DISTANCES[to]?.[from];
+    hours = HOURS[to]?.[from];
+    price = PRICE_OVERRIDES[`${to}|${from}`];
+  }
+  if (km == null) return null;
+  return { km, hours, price: price ?? km };
+}
 
 function calcUpdate() {
   const fromEl = document.getElementById('calcFrom');
@@ -333,23 +487,21 @@ function calcUpdate() {
     return;
   }
 
-  const km    = DISTANCES[fromCity]?.[toCity];
-  const hours = HOURS[fromCity]?.[toCity];
-
-  if (!km) {
+  const metrics = getRouteMetrics(fromCity, toCity);
+  if (!metrics) {
     result.classList.remove('is-visible');
     setTimeout(() => { if (!result.classList.contains('is-visible')) result.hidden = true; }, 350);
     return;
   }
 
-  const price = km; // 1€ за км
-  document.getElementById('resDist').textContent  = `~${km} км`;
-  document.getElementById('resTime').textContent  = `~${hours} год`;
-  document.getElementById('resPrice').textContent = `${price} €`;
+  document.getElementById('resDist').textContent  = `${TXT.distPrefix}${metrics.km} ${TXT.distUnit}`;
+  document.getElementById('resTime').textContent  = `${TXT.distPrefix}${metrics.hours} ${TXT.hourUnit}`;
+  document.getElementById('resPrice').textContent = `${metrics.price} €`;
 
   if (result.hidden) {
     result.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => result.classList.add('is-visible')));
+    trackEvent('calc_result', { from: fromCity, to: toCity, price: metrics.price, passengers: pax });
   }
 }
 
@@ -362,7 +514,7 @@ function calcUpdate() {
   el?.addEventListener('input', calcUpdate);
 });
 
-/* ===== ORDER BUTTON — phone-to-button flow ===== */
+/* ===== ORDER BUTTON — international phone-to-button flow ===== */
 (function() {
   const phoneInput = document.getElementById('ticketPhone');
   const orderBtn   = document.getElementById('ticketOrderBtn');
@@ -370,45 +522,30 @@ function calcUpdate() {
   const phoneWrap  = document.getElementById('ticketOrderPhone');
   if (!phoneInput || !orderBtn) return;
 
-  const PREFIX = '+380';
-
-  // Phone mask + validation
   phoneInput.addEventListener('input', () => {
-    const digits = uaNormalizeDigits(phoneInput.value);
-    phoneInput.value = PREFIX + digits;
+    const cleaned = phoneInput.value.replace(/[^\d+\s()-]/g, '').slice(0, 20);
+    if (phoneInput.value !== cleaned) phoneInput.value = cleaned;
 
-    const v = uaPhoneValidate(phoneInput.value);
-    // Кнопка з'являється лише для коректного номера
+    const digitsLen = cleaned.replace(/\D/g, '').length;
+    const v = uaPhoneValidate(cleaned);
     if (v.ok) {
       uaPhoneShowError(phoneInput, '');
       phoneWrap.style.display = 'none';
       orderBtn.hidden = false;
       if (resetBtn) resetBtn.hidden = false;
-      orderBtn.textContent = 'Замовити поїздку за номером ' + v.value;
+      orderBtn.textContent = TXT.orderBtnPrefix + v.value;
     } else {
-      // Помилку показуємо одразу лише коли введено всі 9 цифр, але номер хибний
-      uaPhoneShowError(phoneInput, digits.length === 9 ? v.msg : '');
+      uaPhoneShowError(phoneInput, (!v.partial && digitsLen >= 9) ? v.msg : '');
       phoneWrap.style.display = '';
       orderBtn.hidden = true;
       if (resetBtn) resetBtn.hidden = true;
     }
   });
 
-  phoneInput.addEventListener('keydown', (e) => {
-    if ((e.key === 'Backspace' || e.key === 'Delete') && phoneInput.selectionStart <= 4) {
-      e.preventDefault();
-    }
-  });
-
-  phoneInput.addEventListener('focus', () => {
-    if (!phoneInput.value.startsWith(PREFIX)) phoneInput.value = PREFIX;
-    setTimeout(() => phoneInput.setSelectionRange(phoneInput.value.length, phoneInput.value.length), 0);
-  });
-
   phoneInput.addEventListener('blur', () => {
-    if (phoneInput.value === PREFIX || phoneInput.value === '') {
+    if (!phoneInput.value.trim()) {
       phoneInput.value = '';
-      phoneInput.placeholder = 'Введіть телефон для бронювання';
+      phoneInput.placeholder = TXT.phonePlaceholder;
       uaPhoneShowError(phoneInput, '');
       return;
     }
@@ -440,21 +577,21 @@ function calcUpdate() {
       + `📞 Телефон: <b>${escapeHtml(phone)}</b>`;
 
     orderBtn.disabled = true;
-    orderBtn.textContent = 'Надсилаємо...';
+    orderBtn.textContent = TXT.sending;
     const ok = await sendToTelegram(msg);
     if (ok) {
-      showToast('Замовлення надіслано! Ми зв\'яжемося з Вами.');
-      orderBtn.textContent = 'Надіслано';
+      trackEvent('generate_lead', { lead_type: 'calculator', from, to, price, passengers: pax });
+      showToast(TXT.orderToastOk);
+      orderBtn.textContent = TXT.sent;
     } else {
-      showToast('Помилка. Спробуйте ще раз або напишіть напряму.');
-      orderBtn.textContent = 'Замовити поїздку за номером ' + phone;
+      showToast(TXT.orderToastErr);
+      orderBtn.textContent = TXT.orderBtnPrefix + phone;
       orderBtn.disabled = false;
     }
   });
 
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
-      // Reset all calc fields
       ['calcFrom','calcTo','calcDate','calcPassengers'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.value = ''; el.classList.remove('has-value'); }
@@ -462,7 +599,7 @@ function calcUpdate() {
       const result = document.getElementById('ticketResult');
       if (result) { result.classList.remove('is-visible'); result.hidden = true; }
       phoneInput.value = '';
-      phoneInput.placeholder = 'Введіть телефон для бронювання';
+      phoneInput.placeholder = TXT.phonePlaceholder;
       uaPhoneShowError(phoneInput, '');
       phoneWrap.style.display = '';
       orderBtn.hidden = true;
@@ -478,16 +615,13 @@ function toggleTheme() {
   document.body.style.transition = 'background 0.4s ease';
 }
 
-// Light theme temporarily disabled
-// if (localStorage.getItem('theme') === 'light') {
-//   document.documentElement.classList.add('light');
-// }
-
-// Shake-to-toggle disabled
-// let lastShake = 0;
+// Shake-to-toggle disabled safely without ReferenceError
+const SHAKE_TOGGLE_ENABLED = false;
+let lastShake = 0;
 let lastX = 0, lastY = 0, lastZ = 0;
 
 function handleMotion(e) {
+  if (!SHAKE_TOGGLE_ENABLED) return;
   const acc = e.accelerationIncludingGravity;
   if (!acc) return;
   const dx = Math.abs((acc.x || 0) - lastX);
@@ -504,10 +638,8 @@ function handleMotion(e) {
   }
 }
 
-if (typeof DeviceMotionEvent !== 'undefined') {
-  // iOS 13+ requires permission
+if (SHAKE_TOGGLE_ENABLED && typeof DeviceMotionEvent !== 'undefined') {
   if (typeof DeviceMotionEvent.requestPermission === 'function') {
-    // Request on first user gesture
     document.addEventListener('click', async function reqPerm() {
       try {
         const perm = await DeviceMotionEvent.requestPermission();
@@ -679,43 +811,30 @@ if (typeof DeviceMotionEvent !== 'undefined') {
   draw();
 })();
 
-/* ===== PHONE INPUT VALIDATION ===== */
+/* ===== PHONE INPUT VALIDATION (INTERNATIONAL) ===== */
 (function() {
   const phone = document.getElementById('contactPhone');
   if (!phone) return;
 
-  const PREFIX = UA_PHONE_PREFIX;
-
   phone.addEventListener('input', () => {
-    const digits = uaNormalizeDigits(phone.value);
-    phone.value = PREFIX + digits;
-    // Помилку показуємо лише коли введено всі 9 цифр, але номер хибний
-    const v = uaPhoneValidate(phone.value);
-    uaPhoneShowError(phone, (!v.ok && digits.length === 9) ? v.msg : '');
-  });
+    const cleaned = phone.value.replace(/[^\d+\s()-]/g, '').slice(0, 20);
+    if (phone.value !== cleaned) phone.value = cleaned;
 
-  phone.addEventListener('keydown', (e) => {
-    // Prevent deleting the prefix
-    const sel = phone.selectionStart;
-    if ((e.key === 'Backspace' || e.key === 'Delete') && sel <= 4) {
-      e.preventDefault();
-    }
-  });
-
-  phone.addEventListener('focus', () => {
-    if (!phone.value.startsWith(PREFIX)) phone.value = PREFIX;
-    setTimeout(() => { phone.setSelectionRange(phone.value.length, phone.value.length); }, 0);
+    const digitsLen = cleaned.replace(/\D/g, '').length;
+    const v = uaPhoneValidate(cleaned);
+    uaPhoneShowError(phone, (!v.ok && !v.partial && digitsLen >= 9) ? v.msg : '');
   });
 
   phone.addEventListener('blur', () => {
-    if (phone.value === PREFIX || phone.value === '') {
+    if (!phone.value.trim()) {
       phone.value = '';
-      phone.placeholder = 'Введіть номер телефону';
+      phone.placeholder = TXT.contactPhonePlaceholder;
       uaPhoneShowError(phone, '');
       return;
     }
     const v = uaPhoneValidate(phone.value);
     if (!v.ok) uaPhoneShowError(phone, v.msg);
+    else uaPhoneShowError(phone, '');
   });
 })();
 
@@ -738,28 +857,37 @@ if (typeof DeviceMotionEvent !== 'undefined') {
     const phone = pv.value;
 
     const text = `📬 <b>Нове повідомлення з сайту</b>\n\n`
-      + `👤 Ім'я: <b>${escapeHtml(name) || 'Не вказано'}</b>\n`
+      + `👤 Ім'я: <b>${escapeHtml(name) || TXT.notSpecified}</b>\n`
       + `📞 Телефон: <b>${escapeHtml(phone)}</b>\n`
       + (msg ? `💬 Повідомлення: ${escapeHtml(msg)}` : '');
 
     sendBtn.disabled = true;
-    sendBtn.textContent = 'Надсилаємо...';
+    sendBtn.textContent = TXT.sending;
     const ok = await sendToTelegram(text);
 
     if (ok) {
-      showToast('Повідомлення надіслано!');
-      sendBtn.textContent = 'Надіслано';
-      document.getElementById('contactPhone').value = '+380';
+      trackEvent('generate_lead', { lead_type: 'contact_form' });
+      showToast(TXT.msgToastOk);
+      sendBtn.textContent = TXT.sent;
+      document.getElementById('contactPhone').value = '';
       uaPhoneShowError(document.getElementById('contactPhone'), '');
       document.getElementById('contactName').value  = '';
       document.getElementById('contactMsg').value   = '';
     } else {
-      showToast('Помилка відправки. Напишіть нам напряму.');
-      sendBtn.textContent = 'Відправити';
+      showToast(TXT.msgToastErr);
+      sendBtn.textContent = TXT.sendBtn;
       sendBtn.disabled = false;
     }
   });
 })();
+
+/* ===== MESSENGER / CONTACT CLICK ANALYTICS ===== */
+document.querySelectorAll('.footer__msg-btn, .routes__more, .float-nav__btn--gold').forEach(link => {
+  link.addEventListener('click', () => {
+    const label = link.getAttribute('aria-label') || link.textContent.trim();
+    trackEvent('contact_click', { channel: label, href: link.getAttribute('href') || '' });
+  });
+});
 
 /* ===== 3D FLOATING STAMPS ===== */
 (function() {
@@ -928,17 +1056,25 @@ if (typeof DeviceMotionEvent !== 'undefined') {
     'kyiv':       ['kyiv-warsaw','kyiv-berlin','kyiv-bucharest','kyiv-chisinau','kyiv-gdansk','kyiv-krakow','kyiv-sofia','kyiv-wroclaw'],
     'kiev':       ['kyiv-warsaw','kyiv-berlin','kyiv-bucharest','kyiv-chisinau','kyiv-gdansk','kyiv-krakow','kyiv-sofia','kyiv-wroclaw'],
     'київ':       ['kyiv-warsaw','kyiv-berlin','kyiv-bucharest','kyiv-chisinau','kyiv-gdansk','kyiv-krakow','kyiv-sofia','kyiv-wroclaw'],
+    'киев':       ['kyiv-warsaw','kyiv-berlin','kyiv-bucharest','kyiv-chisinau','kyiv-gdansk','kyiv-krakow','kyiv-sofia','kyiv-wroclaw'],
     'lviv':       ['lviv-warsaw'],
     'львів':      ['lviv-warsaw'],
-    'odesa':      ['odesa-warsaw','odesa-chisinau'],
-    'odessa':     ['odesa-warsaw','odesa-chisinau'],
-    'одеса':      ['odesa-warsaw','odesa-chisinau'],
+    'львов':      ['lviv-warsaw'],
+    'odesa':      ['odesa-warsaw','odesa-chisinau','chisinau-odesa','odesa-chisinau-airport','chisinau-airport-odesa'],
+    'odessa':     ['odesa-warsaw','odesa-chisinau','chisinau-odesa','odesa-chisinau-airport','chisinau-airport-odesa'],
+    'одеса':      ['odesa-warsaw','odesa-chisinau','chisinau-odesa','odesa-chisinau-airport','chisinau-airport-odesa'],
+    'одесса':     ['odesa-warsaw','odesa-chisinau','chisinau-odesa','odesa-chisinau-airport','chisinau-airport-odesa'],
+    'kherson':    ['kherson-chisinau'],
+    'херсон':     ['kherson-chisinau'],
     'kharkiv':    ['kharkiv-chisinau'],
     'харків':     ['kharkiv-chisinau'],
+    'харьков':    ['kharkiv-chisinau'],
     'dnipro':     ['dnipro-chisinau'],
     'дніпро':     ['dnipro-chisinau'],
+    'днепр':      ['dnipro-chisinau'],
     'mykolaiv':   ['mykolaiv-chisinau'],
     'миколаїв':   ['mykolaiv-chisinau'],
+    'николаев':   ['mykolaiv-chisinau'],
     // Країни призначення — підсвічуємо маршрути туди
     'poland':     ['kyiv-warsaw','kyiv-gdansk','kyiv-krakow','kyiv-wroclaw','lviv-warsaw','odesa-warsaw'],
     'warsaw':     ['kyiv-warsaw','lviv-warsaw','odesa-warsaw'],
@@ -946,20 +1082,26 @@ if (typeof DeviceMotionEvent !== 'undefined') {
     'krakow':     ['kyiv-krakow'],
     'kraków':     ['kyiv-krakow'],
     'краків':     ['kyiv-krakow'],
+    'краков':     ['kyiv-krakow'],
     'wroclaw':    ['kyiv-wroclaw'],
     'вроцлав':    ['kyiv-wroclaw'],
     'gdansk':     ['kyiv-gdansk'],
     'gdańsk':     ['kyiv-gdansk'],
     'гданськ':    ['kyiv-gdansk'],
+    'гданьск':    ['kyiv-gdansk'],
     'berlin':     ['kyiv-berlin'],
     'берлін':     ['kyiv-berlin'],
+    'берлин':     ['kyiv-berlin'],
     'bucharest':  ['kyiv-bucharest'],
     'бухарест':   ['kyiv-bucharest'],
-    'chisinau':   ['kyiv-chisinau','odesa-chisinau','kharkiv-chisinau','dnipro-chisinau','mykolaiv-chisinau'],
-    'chișinău':   ['kyiv-chisinau','odesa-chisinau','kharkiv-chisinau','dnipro-chisinau','mykolaiv-chisinau'],
-    'кишинів':    ['kyiv-chisinau','odesa-chisinau','kharkiv-chisinau','dnipro-chisinau','mykolaiv-chisinau'],
+    'chisinau':   ['kyiv-chisinau','odesa-chisinau','chisinau-odesa','odesa-chisinau-airport','chisinau-airport-odesa','kharkiv-chisinau','dnipro-chisinau','mykolaiv-chisinau','kherson-chisinau'],
+    'chișinău':   ['kyiv-chisinau','odesa-chisinau','chisinau-odesa','odesa-chisinau-airport','chisinau-airport-odesa','kharkiv-chisinau','dnipro-chisinau','mykolaiv-chisinau','kherson-chisinau'],
+    'кишинів':    ['kyiv-chisinau','odesa-chisinau','chisinau-odesa','odesa-chisinau-airport','chisinau-airport-odesa','kharkiv-chisinau','dnipro-chisinau','mykolaiv-chisinau','kherson-chisinau'],
+    'кишинёв':    ['kyiv-chisinau','odesa-chisinau','chisinau-odesa','odesa-chisinau-airport','chisinau-airport-odesa','kharkiv-chisinau','dnipro-chisinau','mykolaiv-chisinau','kherson-chisinau'],
+    'кишинев':    ['kyiv-chisinau','odesa-chisinau','chisinau-odesa','odesa-chisinau-airport','chisinau-airport-odesa','kharkiv-chisinau','dnipro-chisinau','mykolaiv-chisinau','kherson-chisinau'],
     'sofia':      ['kyiv-sofia'],
     'софія':      ['kyiv-sofia'],
+    'софия':      ['kyiv-sofia'],
   };
 
   function highlightRoutes(city, country) {

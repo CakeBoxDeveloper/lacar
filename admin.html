@@ -77,20 +77,24 @@ tr:hover td { background:#111; }
 
 <script>
 const ROUTES = [
-  { key: 'kyiv-warsaw',      name: 'Київ — Варшава' },
-  { key: 'kyiv-berlin',      name: 'Київ — Берлін' },
-  { key: 'kyiv-bucharest',   name: 'Київ — Бухарест' },
-  { key: 'kyiv-chisinau',    name: 'Київ — Кишинів' },
-  { key: 'kyiv-gdansk',      name: 'Київ — Гданськ' },
-  { key: 'kyiv-krakow',      name: 'Київ — Краків' },
-  { key: 'kyiv-sofia',       name: 'Київ — Софія' },
-  { key: 'kyiv-wroclaw',     name: 'Київ — Вроцлав' },
-  { key: 'lviv-warsaw',      name: 'Львів — Варшава' },
-  { key: 'odesa-warsaw',     name: 'Одеса — Варшава' },
-  { key: 'odesa-chisinau',   name: 'Одеса — Кишинів' },
-  { key: 'kharkiv-chisinau', name: 'Харків — Кишинів' },
-  { key: 'dnipro-chisinau',  name: 'Дніпро — Кишинів' },
-  { key: 'mykolaiv-chisinau',name: 'Миколаїв — Кишинів' },
+  { key: 'odesa-chisinau',         name: 'Одеса — Кишинів' },
+  { key: 'chisinau-odesa',         name: 'Кишинів — Одеса' },
+  { key: 'odesa-chisinau-airport', name: 'Одеса — Аеропорт Кишинева (KIV)' },
+  { key: 'chisinau-airport-odesa', name: 'Аеропорт Кишинева (KIV) — Одеса' },
+  { key: 'mykolaiv-chisinau',      name: 'Миколаїв — Кишинів' },
+  { key: 'kherson-chisinau',       name: 'Херсон — Кишинів' },
+  { key: 'kyiv-chisinau',          name: 'Київ — Кишинів' },
+  { key: 'dnipro-chisinau',        name: 'Дніпро — Кишинів' },
+  { key: 'kharkiv-chisinau',       name: 'Харків — Кишинів' },
+  { key: 'kyiv-warsaw',            name: 'Київ — Варшава' },
+  { key: 'kyiv-berlin',            name: 'Київ — Берлін' },
+  { key: 'kyiv-bucharest',         name: 'Київ — Бухарест' },
+  { key: 'kyiv-gdansk',            name: 'Київ — Гданськ' },
+  { key: 'kyiv-krakow',            name: 'Київ — Краків' },
+  { key: 'kyiv-sofia',             name: 'Київ — Софія' },
+  { key: 'kyiv-wroclaw',           name: 'Київ — Вроцлав' },
+  { key: 'lviv-warsaw',            name: 'Львів — Варшава' },
+  { key: 'odesa-warsaw',           name: 'Одеса — Варшава' },
 ];
 
 // Маска для дати дд.мм.рррр

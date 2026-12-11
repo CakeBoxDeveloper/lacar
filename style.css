@@ -4,7 +4,7 @@
 
 @font-face {
   font-family: 'PixelLCD';
-  src: url('https://raw.githubusercontent.com/CakeBoxDeveloper/lacar/main/Pixel%20LCD-7.ttf') format('truetype');
+  src: url('Pixel%20LCD-7.ttf') format('truetype');
   font-display: swap;
 }
 
@@ -59,6 +59,7 @@ button,input { font:inherit; color:inherit; }
   font-family: 'PixelLCD', monospace;
   font-size: 23px;
   font-weight: 400;
+  color: var(--gold);
   margin-bottom: 36px;
   letter-spacing: 0.05em;
   display: block;
@@ -77,6 +78,49 @@ button,input { font:inherit; color:inherit; }
 .perks__heading {
   font-size: 32px !important;
   letter-spacing: 0.05em !important;
+}
+.perks__sub {
+  display: block;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.45;
+  color: var(--text-muted);
+  -webkit-text-fill-color: var(--text-muted);
+  margin-top: 8px;
+  white-space: normal;
+}
+
+/* Subtle top-right language switcher (UA / RU) */
+.lang-switch {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.14);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.lang-switch__item {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  transition: color var(--transition), background var(--transition);
+}
+.lang-switch__item:hover { color: var(--text); }
+.lang-switch__item.is-active {
+  background: var(--gold);
+  color: #141414;
 }
 
 /* Wrapper */
