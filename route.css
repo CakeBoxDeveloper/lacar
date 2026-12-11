@@ -51,7 +51,8 @@
   border: 1px solid var(--border-subtle);
 }
 /* Dark Leaflet tiles override */
-.route-map__leaflet .leaflet-container { background: #1a1a1a; }
+.route-map__leaflet.leaflet-container { background: #1a1a1a; }
+.route-map__leaflet .osm-dark-tiles { filter: invert(100%) hue-rotate(180deg) brightness(88%) contrast(95%) grayscale(75%); }
 .route-map__leaflet .leaflet-control-zoom a { background: #1e1e1e; color: var(--gold); border-color: var(--border-subtle); }
 .route-map__leaflet .leaflet-control-attribution { background: rgba(0,0,0,0.6); color: #666; font-size: 10px; }
 .route-map__leaflet .leaflet-popup-content-wrapper { background: #1e1e1e; color: var(--text); border: 1px solid var(--border-gold); }

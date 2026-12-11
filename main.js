@@ -1138,3 +1138,75 @@ document.querySelectorAll('.footer__msg-btn, .routes__more, .float-nav__btn--gol
     .then(d => highlightRoutes(d.city, d.country_name))
     .catch(() => {}); // якщо заблоковано — нічого не робимо
 })();
+
+/* ===== ROUTE MAP (OSM dark CSS + keyless Esri fallback, no CARTO API key) ===== */
+(function() {
+  function initRouteMap() {
+    const el = document.getElementById('routeMap');
+    if (!el || typeof L === 'undefined') return;
+
+    const fromLat = parseFloat(el.dataset.fromLat);
+    const fromLng = parseFloat(el.dataset.fromLng);
+    const toLat   = parseFloat(el.dataset.toLat);
+    const toLng   = parseFloat(el.dataset.toLng);
+    const centerLat = parseFloat(el.dataset.centerLat) || (fromLat + toLat) / 2;
+    const centerLng = parseFloat(el.dataset.centerLng) || (fromLng + toLng) / 2;
+    const mapZoom = parseInt(el.dataset.zoom, 10) || 6;
+    const fromName = el.dataset.fromName || '';
+    const toName   = el.dataset.toName || '';
+    if ([fromLat, fromLng, toLat, toLng].some(Number.isNaN)) return;
+
+    const map = L.map(el, { zoomControl: true, scrollWheelZoom: false });
+    const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap',
+      maxZoom: 18,
+      className: 'osm-dark-tiles'
+    }).addTo(map);
+
+    let tileErrors = 0;
+    let fallbackLoaded = false;
+    osmLayer.on('tileerror', () => {
+      tileErrors++;
+      if (tileErrors >= 3 && !fallbackLoaded) {
+        fallbackLoaded = true;
+        map.removeLayer(osmLayer);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+          attribution: '© Esri',
+          maxZoom: 16
+        }).addTo(map);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 16,
+          opacity: 0.85
+        }).addTo(map);
+      }
+    });
+
+    const from = [fromLat, fromLng];
+    const to   = [toLat, toLng];
+    const fromPopup = `<b>${escapeHtml(fromName)}</b>`;
+    const toPopup   = `<b>${escapeHtml(toName)}</b>`;
+    const markerStyle = { radius: 9, fillColor: '#e8c56c', color: '#fff', weight: 2, fillOpacity: 1 };
+
+    fetch(`https://router.project-osrm.org/route/v1/driving/${fromLng},${fromLat};${toLng},${toLat}?overview=full&geometries=geojson`)
+      .then(res => res.json())
+      .then(data => {
+        if (!data.routes || !data.routes[0]) throw new Error('no route');
+        const coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+        L.polyline(coords, { color: '#e8c56c', weight: 4, opacity: 0.9 }).addTo(map);
+        map.fitBounds(L.latLngBounds(coords), { padding: [24, 24] });
+        L.circleMarker(from, markerStyle).addTo(map).bindPopup(fromPopup).openPopup();
+        L.circleMarker(to, markerStyle).addTo(map).bindPopup(toPopup);
+      })
+      .catch(() => {
+        map.setView([centerLat, centerLng], mapZoom);
+        L.circleMarker(from, markerStyle).addTo(map).bindPopup(fromPopup).openPopup();
+        L.circleMarker(to, markerStyle).addTo(map).bindPopup(toPopup);
+      });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initRouteMap);
+  } else {
+    initRouteMap();
+  }
+})();
