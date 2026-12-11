@@ -287,7 +287,7 @@
     <p style="color:var(--text-muted);font-size:14px;line-height:1.7;margin-bottom:20px;">
       Удобный маршрут для моряков, командировок и семей с большим количеством багажа.
     </p>
-    <div id="routeMap" class="route-map__leaflet"></div>
+    <div id="routeMap" class="route-map__leaflet" data-from-lat="50.4501" data-from-lng="30.5234" data-to-lat="54.352" data-to-lng="18.6466" data-from-name="Киев" data-to-name="Гданьск" data-center-lat="52.4" data-center-lng="24.5" data-zoom="5"></div>
     <div class="route-details">
       <div class="route-details__card">
         <div class="route-details__title">Стоимость и классы автомобилей</div>
@@ -413,27 +413,6 @@
   <div class="footer__bottom"><div class="container"><p>© 2024 LC Transfer. Все права защищены.</p></div></div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>
-document.addEventListener('DOMContentLoaded', function(){
-  if(typeof L==='undefined') return;
-  var map=L.map('routeMap',{zoomControl:true,scrollWheelZoom:false});
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:18}).addTo(map);
-  var from=[50.4501,30.5234],to=[54.352,18.6466];
-  fetch('https://router.project-osrm.org/route/v1/driving/30.5234,50.4501;18.6466,54.352?overview=full&geometries=geojson')
-    .then(function(res){return res.json();}).then(function(data){
-      if(!data.routes||!data.routes[0]) throw new Error();
-      var coords=data.routes[0].geometry.coordinates.map(function(c){return[c[1],c[0]];});
-      L.polyline(coords,{color:'#e8c56c',weight:4,opacity:0.9}).addTo(map);
-      map.fitBounds(L.latLngBounds(coords),{padding:[24,24]});
-      L.circleMarker(from,{radius:9,fillColor:'#e8c56c',color:'#fff',weight:2,fillOpacity:1}).addTo(map).bindPopup('<b>Киев</b>').openPopup();
-      L.circleMarker(to,{radius:9,fillColor:'#e8c56c',color:'#fff',weight:2,fillOpacity:1}).addTo(map).bindPopup('<b>Гданьск</b>');
-    }).catch(function(){
-      map.setView([52.4,24.5],5);
-      L.circleMarker(from,{radius:9,fillColor:'#e8c56c',color:'#fff',weight:2,fillOpacity:1}).addTo(map).bindPopup('<b>Киев</b>').openPopup();
-      L.circleMarker(to,{radius:9,fillColor:'#e8c56c',color:'#fff',weight:2,fillOpacity:1}).addTo(map).bindPopup('<b>Гданьск</b>');
-    });
-});
-</script>
 <script>
 (function(){
   if(window.innerWidth<769) return;
