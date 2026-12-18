@@ -1492,3 +1492,163 @@ body, .header, .hero, .services, .routes, .faq,
 }
 .phone-error[hidden] { display: none; }
 input.is-invalid { border-color: #e05252 !important; }
+
+/* ===== REVIEWS (AVATAR STACK + SLIDER) ===== */
+.reviews-section { padding: 48px 0; }
+.reviews-head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+  margin-top: 18px;
+}
+.avatar-stack {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+.avatar-stack__item,
+.avatar-stack__more {
+  width: clamp(34px, 8.5vw, 56px);
+  height: clamp(34px, 8.5vw, 56px);
+  border-radius: 50%;
+  border: 2.5px solid var(--bg-dark, #0d0d0d);
+  margin-left: clamp(-12px, -2.2vw, -8px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: transform var(--transition);
+}
+.avatar-stack__item:first-child { margin-left: 0; }
+.avatar-stack__item {
+  background: var(--bg-card);
+  font-size: clamp(24px, 5.5vw, 34px);
+  line-height: 1;
+}
+.avatar-stack__item img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  display: block;
+}
+.avatar-stack__more {
+  background: var(--gold);
+  border-color: var(--bg-dark, #0d0d0d);
+  box-shadow: none;
+  color: var(--bg-dark, #0d0d0d);
+  font-size: clamp(14px, 3.2vw, 18px);
+  font-weight: 800;
+}
+.avatar-stack:hover .avatar-stack__item,
+.avatar-stack:hover .avatar-stack__more { transform: translateY(-2px); }
+.reviews-head__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+}
+.reviews-head__meta {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  text-align: center;
+}
+.reviews-head__meta strong { color: var(--gold); font-weight: 700; }
+.reviews-head__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  white-space: nowrap;
+  padding: 13px 20px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #0d0d0d;
+  font-size: clamp(14px, 3.6vw, 16px);
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform var(--transition), opacity var(--transition);
+}
+.reviews-head__btn:hover { transform: translateY(-1px); opacity: 0.92; }
+
+.reviews-slider {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 56px 4px 0;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 72px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 72px), transparent 100%);
+}
+.reviews-slider::-webkit-scrollbar { display: none; }
+.reviews-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+.reviews-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.24);
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+.reviews-dot.is-active {
+  width: 18px;
+  background: var(--gold);
+}
+.review-card {
+  flex: 0 0 min(300px, 82vw);
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color var(--transition), transform var(--transition);
+}
+.review-card:hover {
+  border-color: var(--border-gold);
+  transform: translateY(-2px);
+}
+.review-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.review-card__author { font-weight: 700; color: var(--text); }
+.review-card__stars { color: var(--gold); letter-spacing: 1px; font-size: 12px; }
+.review-card__text {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+.review-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+.review-card__tg { color: var(--gold); font-weight: 600; }

@@ -884,7 +884,7 @@ if (SHAKE_TOGGLE_ENABLED && typeof DeviceMotionEvent !== 'undefined') {
 })();
 
 /* ===== MESSENGER / CONTACT CLICK ANALYTICS ===== */
-document.querySelectorAll('.footer__msg-btn, .routes__more, .float-nav__btn--gold').forEach(link => {
+document.querySelectorAll('.footer__msg-btn, .routes__more, .float-nav__btn--gold, .reviews-head__btn, .avatar-stack, .review-card').forEach(link => {
   link.addEventListener('click', () => {
     const label = link.getAttribute('aria-label') || link.textContent.trim();
     trackEvent('contact_click', { channel: label, href: link.getAttribute('href') || '' });
@@ -1211,4 +1211,65 @@ document.querySelectorAll('.footer__msg-btn, .routes__more, .float-nav__btn--gol
   } else {
     initRouteMap();
   }
+})();
+
+/* ===== REVIEWS AUTO-CAROUSEL + INSTAGRAM DOTS (SEAMLESS LOOP) ===== */
+(function() {
+  const slider = document.getElementById('reviewsSlider');
+  if (!slider) return;
+
+  const origCards = Array.from(slider.querySelectorAll('.review-card'));
+  const origCount = origCards.length;
+  if (!origCount) return;
+
+  // Clone cards for seamless infinite loop (active card always aligns left, next fades right)
+  origCards.forEach(c => slider.appendChild(c.cloneNode(true)));
+  const allCards = Array.from(slider.querySelectorAll('.review-card'));
+
+  let current = 0;
+  let paused = false;
+
+  function setActive(idx) {
+    current = ((idx % origCount) + origCount) % origCount;
+  }
+
+  function goTo(idx) {
+    const target = allCards[idx];
+    if (!target) return;
+    slider.scrollTo({ left: target.offsetLeft - slider.offsetLeft, behavior: 'smooth' });
+    setActive(idx);
+    if (idx >= origCount) {
+      setTimeout(() => {
+        const resetTarget = allCards[idx % origCount];
+        if (resetTarget) {
+          slider.scrollTo({ left: resetTarget.offsetLeft - slider.offsetLeft, behavior: 'auto' });
+        }
+      }, 480);
+    }
+  }
+
+  slider.addEventListener('scroll', () => {
+    const loopWidth = allCards[origCount].offsetLeft - allCards[0].offsetLeft;
+    if (loopWidth > 0 && slider.scrollLeft >= loopWidth) {
+      slider.scrollLeft -= loopWidth;
+    }
+    const sl = slider.scrollLeft + slider.offsetLeft + 20;
+    let best = 0;
+    let minDiff = Infinity;
+    origCards.forEach((c, i) => {
+      const diff = Math.abs(c.offsetLeft - sl);
+      if (diff < minDiff) { minDiff = diff; best = i; }
+    });
+    setActive(best);
+  }, { passive: true });
+
+  slider.addEventListener('mouseenter', () => { paused = true; });
+  slider.addEventListener('mouseleave', () => { paused = false; });
+  slider.addEventListener('touchstart', () => { paused = true; }, { passive: true });
+  slider.addEventListener('touchend', () => { setTimeout(() => { paused = false; }, 2500); }, { passive: true });
+
+  setInterval(() => {
+    if (paused) return;
+    goTo(current + 1);
+  }, 4000);
 })();
