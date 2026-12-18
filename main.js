@@ -724,8 +724,15 @@ if (SHAKE_TOGGLE_ENABLED && typeof DeviceMotionEvent !== 'undefined') {
   window.addEventListener('resize', resizeCanvas, { passive: true });
 
   let goldT = 0;
+  let heroVisible = true;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      heroVisible = entries[0]?.isIntersecting ?? true;
+    }, { threshold: 0.01 }).observe(mv);
+  }
+
   function swingTick() {
-    if (!isDragging) {
+    if (!isDragging && heroVisible && !document.hidden) {
       swingT += 0.012;
       goldT  += 0.022;
       const theta = Math.sin(swingT) * 18;
@@ -769,44 +776,32 @@ if (SHAKE_TOGGLE_ENABLED && typeof DeviceMotionEvent !== 'undefined') {
   window.addEventListener('mouseup',  () => { isDragging = false; });
   window.addEventListener('touchend', () => { isDragging = false; });
 
-  function spawnBurst(x, y) {
-    for (let i = 0; i < 20; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = Math.random() * 3.5 + 1;
-      particles.push({
-        x, y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        life: 1,
-        r: 0.4 + Math.random() * 0.8,
-        color: '#ffffff'
-      });
-    }
-  }
-
-  mv.addEventListener('click', (e) => { spawnBurst(e.clientX, e.clientY); });
-  mv.addEventListener('touchstart', (e) => {
-    spawnBurst(e.touches[0].clientX, e.touches[0].clientY);
-  }, { passive: true });
+  // Only rotate on drag; no click/tap burst transform or dblclick pan/shift
+  mv.addEventListener('dblclick', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+  }, { capture: true });
 
   function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    particles = particles.filter(p => p.life > 0);
-    for (const p of particles) {
-      p.x  += p.vx;
-      p.y  += p.vy;
-      p.vy += 0.02;
-      p.vx *= 0.99;
-      p.life -= 0.012;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, p.life * 0.25);
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = p.color;
-      ctx.shadowBlur = 4;
-      ctx.shadowColor = 'rgba(255,255,255,0.6)';
-      ctx.fill();
-      ctx.restore();
+    if (heroVisible && !document.hidden) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.life > 0);
+      for (const p of particles) {
+        p.x  += p.vx;
+        p.y  += p.vy;
+        p.vy += 0.02;
+        p.vx *= 0.99;
+        p.life -= 0.012;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life * 0.25);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.shadowBlur = 4;
+        ctx.shadowColor = 'rgba(255,255,255,0.6)';
+        ctx.fill();
+        ctx.restore();
+      }
     }
     requestAnimationFrame(draw);
   }
@@ -962,18 +957,27 @@ document.querySelectorAll('.footer__msg-btn, .routes__more, .float-nav__btn--gol
     const ampX = 4 + Math.random() * 4;  // ±4-8deg
     const ampF = 10 + Math.random() * 10; // 10-20px вверх-вниз
 
+    let stampVisible = true;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        stampVisible = entries[0]?.isIntersecting ?? true;
+      }, { rootMargin: '120px' }).observe(el);
+    }
+
     el.addEventListener('load', () => {
       (function tick() {
-        tY += spdY;
-        tZ += spdZ;
-        tX += spdX;
-        tF += spdF;
-        const theta  = Math.sin(tY) * ampY;
-        const phi    = Math.sin(tX) * ampX;
-        const rz     = Math.sin(tZ) * ampZ;
-        const floatY = Math.sin(tF) * ampF;
-        el.style.transform = `translateY(calc(-50% + ${floatY.toFixed(2)}px)) rotateZ(${rz.toFixed(2)}deg)`;
-        el.cameraOrbit = `${theta.toFixed(2)}deg ${phi.toFixed(2)}deg 120%`;
+        if (stampVisible && !document.hidden) {
+          tY += spdY;
+          tZ += spdZ;
+          tX += spdX;
+          tF += spdF;
+          const theta  = Math.sin(tY) * ampY;
+          const phi    = Math.sin(tX) * ampX;
+          const rz     = Math.sin(tZ) * ampZ;
+          const floatY = Math.sin(tF) * ampF;
+          el.style.transform = `translateY(calc(-50% + ${floatY.toFixed(2)}px)) rotateZ(${rz.toFixed(2)}deg)`;
+          el.cameraOrbit = `${theta.toFixed(2)}deg ${phi.toFixed(2)}deg 120%`;
+        }
         requestAnimationFrame(tick);
       })();
     });
@@ -1213,6 +1217,77 @@ document.querySelectorAll('.footer__msg-btn, .routes__more, .float-nav__btn--gol
   }
 })();
 
+/* ===== SECTION TITLE SCOREBOARD (with off-screen pause + aria-label) ===== */
+(function() {
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const titles = document.querySelectorAll('.section__title');
+  if (!titles.length) return;
+
+  function splitNode(node, spans) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const frag = document.createDocumentFragment();
+      for (const ch of node.textContent) {
+        if (ch === ' ' || ch === '\n' || ch === '\t') {
+          frag.appendChild(document.createTextNode(ch));
+        } else {
+          const sp = document.createElement('span');
+          sp.textContent = ch;
+          sp.setAttribute('aria-hidden', 'true');
+          sp.style.display = 'inline-block';
+          sp.style.transition = 'color 0.2s ease';
+          frag.appendChild(sp);
+          spans.push(sp);
+        }
+      }
+      node.parentNode.replaceChild(frag, node);
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      Array.from(node.childNodes).forEach(child => splitNode(child, spans));
+    }
+  }
+
+  titles.forEach(title => {
+    const plain = title.textContent.replace(/\s+/g, ' ').trim();
+    if (plain && !title.getAttribute('aria-label')) {
+      title.setAttribute('aria-label', plain);
+    }
+    const spans = [];
+    Array.from(title.childNodes).forEach(child => splitNode(child, spans));
+    if (!spans.length || prefersReduced) return;
+
+    let visible = true;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        visible = entries[0]?.isIntersecting ?? true;
+      }, { threshold: 0.05 }).observe(title);
+    }
+
+    let idx = 0;
+    let lastStep = 0;
+    (function tick(now) {
+      if (visible && !document.hidden && now - lastStep >= 180) {
+        lastStep = now;
+        for (let i = 0; i < spans.length; i++) {
+          if (i === idx) {
+            spans[i].style.color = '#ffffff';
+            spans[i].style.filter = 'brightness(1.6)';
+            spans[i].style.textShadow = '0 0 18px #ffffff, 0 0 32px rgba(255,224,130,1), 0 0 48px rgba(232,197,108,0.9)';
+          } else if (i === (idx - 1 + spans.length) % spans.length) {
+            spans[i].style.color = '#ffe599';
+            spans[i].style.filter = 'brightness(1.25)';
+            spans[i].style.textShadow = '0 0 10px rgba(232,197,108,0.65)';
+          } else {
+            spans[i].style.color = '#8f722d';
+            spans[i].style.filter = '';
+            spans[i].style.textShadow = 'none';
+          }
+        }
+        idx = (idx + 1) % spans.length;
+      }
+      requestAnimationFrame(tick);
+    })(0);
+  });
+})();
+
 /* ===== REVIEWS AUTO-CAROUSEL + INSTAGRAM DOTS (SEAMLESS LOOP) ===== */
 (function() {
   const slider = document.getElementById('reviewsSlider');
@@ -1268,8 +1343,15 @@ document.querySelectorAll('.footer__msg-btn, .routes__more, .float-nav__btn--gol
   slider.addEventListener('touchstart', () => { paused = true; }, { passive: true });
   slider.addEventListener('touchend', () => { setTimeout(() => { paused = false; }, 2500); }, { passive: true });
 
+  let reviewsVisible = true;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      reviewsVisible = entries[0]?.isIntersecting ?? true;
+    }, { threshold: 0.05 }).observe(slider);
+  }
+
   setInterval(() => {
-    if (paused) return;
+    if (paused || !reviewsVisible || document.hidden) return;
     goTo(current + 1);
   }, 4000);
 })();
